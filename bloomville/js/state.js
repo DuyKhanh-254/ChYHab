@@ -12,14 +12,17 @@
       outfitTickets: s.outfitTickets, premiumTickets: s.premiumTickets,
       seeds: Object.assign({}, s.seeds), flowers: Object.assign({}, s.flowers),
       essence: Object.assign({}, s.essence), levels: {},
-      beds: Array.from({ length: C.garden.beds }, () => ({ st: 'empty' }))
+      beds: Array.from({ length: C.garden.beds }, () => ({ st: 'empty' })),
+      daily: { day: '', progress: {}, claimed: {}, final: false },
+      checkin: { claimed: 0, last: '' },
+      balloon: null
     };
   }
 
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) { const p = JSON.parse(raw); if (p && p.beds) return p; }
+      if (raw) { const p = JSON.parse(raw); if (p && p.beds) { const d = fresh(); p.daily = p.daily || d.daily; p.checkin = p.checkin || d.checkin; if (p.balloon === undefined) p.balloon = null; return p; } }
     } catch (e) { /* dữ liệu hỏng -> tạo mới */ }
     return fresh();
   }
@@ -58,6 +61,7 @@
     const n = Math.min(C.garden.plotsPerBed, S.seeds[flowerId] || 0);
     if (n <= 0) return 0;
     S.seeds[flowerId] -= n;
+    track('plant:' + flowerId, n);
     S.beds[i] = { st: 'seeded', flower: flowerId, n };
     save();
     return n;
@@ -71,6 +75,7 @@
     const need = waterCost();
     if (S.water < need) return { ok: false, reason: 'water', need, have: S.water };
     S.water -= need;
+    track('water', b.n);
     b.st = 'ready';
     b.left = levelDef(levelOf(b.flower)).harvests;
     save();
@@ -83,6 +88,7 @@
     if (!b || b.st !== 'ready') return null;
     S.flowers[b.flower] = (S.flowers[b.flower] || 0) + b.n;
     S.essence[b.flower] = (S.essence[b.flower] || 0) + C.garden.essencePerHarvest;
+    track('harvest', b.n);
     const got = { flower: b.flower, n: b.n, essence: C.garden.essencePerHarvest };
     b.left -= 1;
     if (b.left > 0) {
@@ -108,8 +114,21 @@
     if (!u.can) return false;
     S.essence[id] = u.have - u.need;
     S.levels[id] = u.lv + 1;
+    track('upgrade', 1);
     save();
     return true;
+  }
+
+  // ---------- Nhiệm vụ ngày: đếm tiến độ, tự reset theo ngày ----------
+  const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  function ensureDay() {
+    if (S.daily.day !== todayKey()) S.daily = { day: todayKey(), progress: {}, claimed: {}, final: false };
+  }
+  function track(kind, n) { ensureDay(); S.daily.progress[kind] = (S.daily.progress[kind] || 0) + (n || 1); save(); if (window.BVNet) window.BVNet.onTrack(kind, n || 1); }
+  // Cộng thưởng: { water, coins, hearts, gems, outfitTickets, premiumTickets }
+  function grant(r) {
+    ['water', 'coins', 'hearts', 'gems', 'outfitTickets', 'premiumTickets'].forEach(k => { if (r[k]) S[k] = (S[k] || 0) + r[k]; });
+    save();
   }
 
   // ---------- Câu hỏi thu hoạch ----------
@@ -152,7 +171,7 @@
 
   window.BV = {
     config: C, fast: FAST, get S() { return S; },
-    save, tick, regenWater, plant, water, harvest, upgrade, upgradeInfo, question,
+    save, tick, regenWater, track, grant, ensureDay, todayKey, plant, water, harvest, upgrade, upgradeInfo, question,
     flowerDef, levelOf, levelDef, waterCost,
     reset() { S = fresh(); save(); }
   };
