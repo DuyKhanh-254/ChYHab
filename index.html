@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="css/screens.css" />
   <link rel="stylesheet" href="css/extra.css?v=33" />
   <link rel="stylesheet" href="css/upgrade.css?v=5" />
+  <link rel="stylesheet" href="bloomville/css/bloomville.css?v=6" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
@@ -672,7 +673,7 @@
               </button>
               <button class="nav-btn" onclick="showScreen('screen-games')">
                 <img src="assets/3d_icons/nav_games_3d.png?v=10" alt="Games" />
-                <span>Khu vườn</span>
+                <span>Trò chơi</span>
               </button>
               <button class="nav-btn" onclick="showScreen('screen-shop')">
                 <img src="assets/3d_icons/nav_shop_3d.png?v=10" alt="Shop" />
@@ -890,7 +891,7 @@
               </button>
               <button class="nav-btn" onclick="showScreen('screen-games')">
                 <img src="assets/3d_icons/nav_games_3d.png?v=10" alt="Games" />
-                <span>Khu vườn</span>
+                <span>Trò chơi</span>
               </button>
               <button class="nav-btn" onclick="showScreen('screen-shop')">
                 <img src="assets/3d_icons/nav_shop_3d.png?v=10" alt="Shop" />
@@ -1047,7 +1048,7 @@
               </button>
               <button class="nav-btn" onclick="showScreen('screen-games')">
                 <img src="assets/3d_icons/nav_games_3d.png?v=10" alt="Games" />
-                <span>Khu vườn</span>
+                <span>Trò chơi</span>
               </button>
               <button class="nav-btn" onclick="showScreen('screen-shop')">
                 <img src="assets/3d_icons/nav_shop_3d.png?v=10" alt="Shop" />
@@ -2647,87 +2648,33 @@
              21. KHU VƯỜN / TRÒ CHƠI (GAMES)
              ========================================== -->
         <article class="screen" id="screen-games">
-          <div class="app-layout">
-            <header class="screen-header">
-              <h2>🌱 Khu vườn &amp; Trò chơi</h2>
-              <div class="shop-coins"><span class="live-coins-display">🪙 2,400</span></div>
+          <div class="app-layout bv-hub">
+            <header class="bv-hub-head">
+              <img class="bv-hub-logo" src="assets/logo.svg" alt="ChYHab" />
+              <div class="bv-hub-bar">
+                <button class="bv-icon-btn" onclick="goBack()" aria-label="Quay lại">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 5l-7 7 7 7"/></svg>
+                </button>
+                <h2>Trò chơi</h2>
+                <button class="bv-icon-btn" onclick="showScreen('screen-settings')" aria-label="Cài đặt">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+                </button>
+              </div>
             </header>
-            <div class="screen-scroll">
-              <!-- LIVING MASCOT GARDEN -->
-              <div class="garden-stage-card">
-                <div class="garden-stage-top">
-                  <span class="garden-lvl-badge" id="garden-level-badge">Cấp 2 · Cây Mầm Xanh</span>
-                  <span class="garden-water-badge" id="garden-water-count">💧 3 bình nước</span>
-                </div>
-                <div class="garden-visual" id="garden-plant-emoji">🌿</div>
-                <div class="garden-stage-title" id="garden-stage-title">Khu vườn học tập của Giang</div>
-                <div class="garden-stage-sub" id="garden-stage-sub">Học từ vựng &amp; tưới nước để cây nở hoa cùng ChY!</div>
-                <div class="progress-bar">
-                  <div class="progress-fill" id="garden-growth-bar" style="width: 45%;"></div>
-                </div>
-                <div class="garden-actions-row">
-                  <button class="btn-water-plant" onclick="waterGardenPlant()">💧 Tưới cây (+25% trưởng thành)</button>
-                </div>
-              </div>
-
-              <p class="study-subtitle">Ôn tập từ vựng &amp; ngữ pháp qua trò chơi phản xạ nhanh:</p>
-              <div class="games-grid">
-                <div class="game-card" onclick="openMatchGameModal()">
-                  <div class="game-img">🧩</div>
-                  <strong>Ghép đôi từ vựng</strong>
-                  <span>+30 XP · Chơi ngay</span>
-                </div>
-                <div class="game-card" onclick="openMicroTaskModal()">
-                  <div class="game-img">⚡</div>
-                  <strong>Đua 60 giây</strong>
-                  <span>+20 XP · Tốc độ</span>
-                </div>
-                <div class="game-card" onclick="showScreen('screen-practice-flashcard')">
-                  <div class="game-img">🃏</div>
-                  <strong>Lật thẻ trí nhớ</strong>
-                  <span>+20 XP · Flashcard</span>
-                </div>
-                <div class="game-card" onclick="openSrsReviewModal()">
-                  <div class="game-img">⏰</div>
-                  <strong>Ôn tập Thời điểm vàng</strong>
-                  <span>+25 XP · SRS</span>
-                </div>
-                <div class="game-card" onclick="showScreen('screen-grammar')">
-                  <div class="game-img">🧠</div>
-                  <strong>Đố vui Ngữ pháp</strong>
-                  <span>60 Units · A1–C2</span>
-                </div>
-                <div class="game-card" onclick="openPvpArenaModal()">
-                  <div class="game-img">⚔️</div>
-                  <strong>Thách đấu Sinh viên</strong>
-                  <span>PvP 1v1 · +50 XP</span>
-                </div>
-              </div>
-              <div style="height: 90px;"></div>
-            </div>
-            <nav class="bottom-nav">
-              <button class="nav-btn" onclick="showScreen('screen-home')">
-                <img src="assets/3d_icons/nav_home_3d.png?v=10" alt="Home" />
-                <span>Trang chủ</span>
-              </button>
-              <button class="nav-btn" onclick="showScreen('screen-study')">
-                <img src="assets/3d_icons/nav_study_3d.png?v=10" alt="Study" />
-                <span>Học tập</span>
-              </button>
-              <button class="nav-btn active" onclick="showScreen('screen-games')">
-                <img src="assets/3d_icons/nav_games_3d.png?v=10" alt="Games" />
-                <span>Khu vườn</span>
-              </button>
-              <button class="nav-btn" onclick="showScreen('screen-shop')">
-                <img src="assets/3d_icons/nav_shop_3d.png?v=10" alt="Shop" />
-                <span>Cửa hàng</span>
-              </button>
-              <button class="nav-btn" onclick="showScreen('screen-profile')">
-                <img src="assets/3d_icons/nav_profile_3d.png?v=10" alt="Profile" />
-                <span>Hồ sơ</span>
-              </button>
-            </nav>
+            <div class="screen-scroll bv-hub-scroll" id="bv-hub-list"></div>
           </div>
+        </article>
+
+        <article class="screen" id="screen-bloomville">
+          <div class="bv-scene bv-garden" id="bv-garden-scene"><div class="bv-inner" id="bv-garden-inner"></div><div class="bv-modal-layer" id="bv-modal-layer"></div></div>
+        </article>
+
+        <article class="screen" id="screen-bv-home">
+          <div class="bv-scene bv-homebg" id="bv-home-scene"><div class="bv-inner" id="bv-home-inner"></div></div>
+        </article>
+
+        <article class="screen" id="screen-bv-upgrade">
+          <div class="bv-scene bv-upbg" id="bv-upgrade-scene"><div class="bv-inner" id="bv-upgrade-inner"></div></div>
         </article>
 
         <!-- ==========================================
@@ -2760,7 +2707,7 @@
               </button>
               <button class="nav-btn" onclick="showScreen('screen-games')">
                 <img src="assets/3d_icons/nav_games_3d.png?v=10" alt="Games" />
-                <span>Khu vườn</span>
+                <span>Trò chơi</span>
               </button>
               <button class="nav-btn active" onclick="showScreen('screen-shop')">
                 <img src="assets/3d_icons/nav_shop_3d.png?v=10" alt="Shop" />
@@ -2879,7 +2826,7 @@
               </button>
               <button class="nav-btn" onclick="showScreen('screen-games')">
                 <img src="assets/3d_icons/nav_games_3d.png?v=10" alt="Games" />
-                <span>Khu vườn</span>
+                <span>Trò chơi</span>
               </button>
               <button class="nav-btn" onclick="showScreen('screen-shop')">
                 <img src="assets/3d_icons/nav_shop_3d.png?v=10" alt="Shop" />
@@ -3306,5 +3253,9 @@
 
   <script src="js/data.js?v=1"></script>
   <script src="js/app.js?v=10"></script>
+  <script src="bloomville/config.js?v=1"></script>
+  <script src="bloomville/js/hub.js?v=1"></script>
+  <script src="bloomville/js/state.js?v=1"></script>
+  <script src="bloomville/js/garden.js?v=4"></script>
 </body>
 </html>
