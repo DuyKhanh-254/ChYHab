@@ -61,5 +61,39 @@ window.BLOOMVILLE_CONFIG = {
     { id: 'marigold',  name: 'Marigold',  waitMinutes: 5, seed: '#f0a030', sprite: 'sunflower', filter: 'hue-rotate(-14deg) saturate(1.15)' }, // TODO ảnh Marigold
     { id: 'orchid',    name: 'Orchid',    waitMinutes: 5, seed: '#c070d8', sprite: 'hydrangea', filter: 'hue-rotate(70deg)' },     // TODO ảnh Orchid
     { id: 'hibiscus',  name: 'Hibiscus',  waitMinutes: 5, seed: '#e8607a', sprite: 'hibiscus', noSeed: true }                      // TODO: mockup không có hạt Hibiscus, chỉ có trong Home
-  ]
+  ],
+
+  // ===== Giai đoạn 2 =====
+  // Nhiệm vụ ngày (mockup 11). kind = loại bộ đếm trong BV.track(). go = nơi nút Go dẫn tới.
+  // TODO: 4 nhiệm vụ phụ thuộc hệ thống chưa có đủ thiết kế (balloon, market, bán, bạn bè) — xem mục Giai đoạn 3 / balloon.
+  dailyTasks: [
+    { id: 't1', kind: 'balloon',  goal: 1,  icon: 't_balloon',  title: 'Deliver 1 hot air balloon order.',    reward: { water: 10, coins: 1500 }, go: 'balloon' },
+    { id: 't2', kind: 'balloon',  goal: 2,  icon: 't_balloons', title: 'Deliver 2 hot air balloon orders.',   reward: { hearts: 20, coins: 2000 }, go: 'balloon' },
+    { id: 't3', kind: 'water',    goal: 30, icon: 't_can',      title: 'Water 30 flowers.',                   reward: { water: 15, hearts: 10 }, go: 'garden' },
+    { id: 't4', kind: 'buy',      goal: 5,  icon: 't_market',   title: 'Buy 5 flowers at the Market.',        reward: { coins: 2000, gems: 5 }, go: 'market' },
+    { id: 't5', kind: 'upgrade',  goal: 1,  icon: 't_upgrade',  title: 'Upgrade 1 flower.',                   reward: { hearts: 15, water: 10 }, go: 'upgrade' },
+    { id: 't6', kind: 'list',     goal: 3,  icon: 't_sign',     title: 'List 3 flowers for sale.',            reward: { coins: 2500, outfitTickets: 1 }, go: 'market' },
+    { id: 't7', kind: 'harvest',  goal: 40, icon: 't_basket',   title: 'Harvest 40 flowers.',                 reward: { water: 20, coins: 2000 }, go: 'garden' },
+    { id: 't8', kind: 'helpwater',goal: 3,  icon: 't_friends',  title: 'Help friends water flowers 3 times.', reward: { hearts: 20, gems: 5 }, go: 'friends' }
+  ],
+  dailyFinalReward: { gems: 50, outfitTickets: 5 },
+
+  // Điểm danh 30 ngày (mockup 12). Mỗi ngày nhận 1 phần, đủ 30 ngày nhận quà tháng.
+  // TODO: chưa rõ nếu bỏ lỡ ngày thì sao -> tạm tính theo số ngày đã điểm danh trong chu kỳ, không phạt.
+  checkin: {
+    cycle: [
+      { water: 10 }, { coins: 1000 }, { gems: 5 }, { water: 15 }, { coins: 1500 }, { gems: 8 },
+      { water: 20 }, { coins: 2000 }, { gems: 10 }, { water: 25 }, { coins: 2500 }, { gems: 12 },
+      { water: 30 }, { coins: 3000 }, { gems: 15 }, { water: 35 }, { coins: 3500 }, { gems: 18 },
+      { water: 40 }, { coins: 4000 }, { gems: 20 }, { water: 45 }, { coins: 4500 }, { gems: 22 },
+      { water: 50 }, { coins: 5000 }, { gems: 25 }, { water: 55 }, { coins: 6000 }, { gems: 30 }
+    ],
+    monthly: { water: 150, coins: 20000, gems: 100 }
+  },
+
+  // Đơn khinh khí cầu. TODO: mockup không có màn này; đây là bản tối thiểu để nhiệm vụ 1-2 làm được.
+  balloon: { flowerCount: 5, coinsPerFlower: 160 },
+
+  // Sự kiện (mockup 13): tạm chỉ "Coming soon".
+  events: [{ id: 'christmas', name: 'Christmas Event', img: 'bloomville/assets/ui/event_christmas.jpg', status: 'soon' }]
 };

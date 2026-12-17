@@ -83,9 +83,10 @@
     el.innerHTML = `
       ${hud()}
       <button class="bv-abs bv-back" ${abs(452, 186, 72)} data-act="hub" aria-label="Quay lại Trò chơi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button class="bv-abs bv-img-btn" ${abs(24, 298, 156)} data-act="soon" data-name="Tasks"><img src="${U}btn_tasks.png" alt="Tasks" /></button>
-      <button class="bv-abs bv-img-btn" ${abs(24, 482, 156)} data-act="soon" data-name="Events"><img src="${U}btn_events.png" alt="Events" /></button>
-      <button class="bv-abs bv-img-btn" ${abs(24, 660, 156)} data-act="soon" data-name="Rewards"><img src="${U}btn_rewards.png" alt="Rewards" /></button>
+      <button class="bv-abs bv-balloon" ${abs(850, 110, 250)} data-act="balloon" aria-label="Đơn khinh khí cầu"></button>
+      <button class="bv-abs bv-img-btn" ${abs(24, 298, 156)} data-act="tasks"><img src="${U}btn_tasks.png" alt="Tasks" /></button>
+      <button class="bv-abs bv-img-btn" ${abs(24, 482, 156)} data-act="events"><img src="${U}btn_events.png" alt="Events" /></button>
+      <button class="bv-abs bv-img-btn" ${abs(24, 660, 156)} data-act="rewards"><img src="${U}btn_rewards.png" alt="Rewards" /></button>
       ${label('ic_home', 'Home', 410, 735, 'home')}
       ${label('ic_cart', 'Market', 205, 1118, 'soon')}
       ${label('ic_flower', 'Flower Shop', 800, 985, 'soon')}
