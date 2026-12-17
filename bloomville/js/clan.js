@@ -75,12 +75,22 @@
     return `<div class="bv-cpanel">${panelTitle('Clan Tree')}<p class="bv-capnote">${leader ? 'Only the leader can choose · valid for this month' : 'Only the clan leader can choose the tree'}</p><div class="bv-cscroll">${blocks}</div></div>`;
   }
 
+  // Đặt thành viên thật quanh vòng đường mòn: elip tâm (50%, 71.7% chiều cao), bán kính ~46% x 9% (theo ảnh nền).
+  function ring() {
+    const ms = NET.N.members.slice(0, 20), n = ms.length;
+    return ms.map((m, i) => {
+      const ang = Math.PI * 2 * (i / n) + Math.PI / 2 + 0.15, x = 50 + 44 * Math.cos(ang), y = 72 + 9 * Math.sin(ang);
+      const s = 96 + 56 * Math.sin(ang);   // phía trước (y lớn) to hơn, phía sau nhỏ hơn
+      return `<button class="bv-cmem" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--s:${s.toFixed(0)};z-index:${Math.round(y)}" data-act="cl-mem" data-n="${esc(m.name)}"><img src="${SO}av_${m.av}.png" alt="" /><i>${esc(m.name)}</i></button>`;
+    }).join('');
+  }
+
   function render() {
     const el = $('bv-clan-inner'); if (!el) return;
     const N = NET.N;
     if (!N.myClan) { el.innerHTML = UI.hud({ menu: true }); noClan(); return; }
     const body = { home: viewHome, ranking: viewRanking, tasks: viewTasks, rewards: viewRewards, tree: viewTree }[cv.tab]();
-    el.innerHTML = `<div class="bv-clanfx${cv.tab === 'home' ? ' home' : ''}">${cv.tab === 'home' ? '<i class="bv-sky"></i>' : ''}</div>${header()}${body}`;
+    el.innerHTML = `<div class="bv-clanfx ${cv.tab === 'home' ? 'home' : 'sub'}"></div>${cv.tab === 'home' ? ring() : ''}${header()}${body}`;
   }
 
   function noClan() {
@@ -95,6 +105,7 @@
     const t = e.target.closest('[data-act]'); if (!t || !t.closest('#screen-bv-clan')) return;
     const a = t.dataset.act, d = t.dataset;
     if (a === 'cl-close') closeDlg();
+    else if (a === 'cl-mem') toast(d.n);
     else if (a === 'cl-back') { closeDlg(); if (cv.tab !== 'home' && NET.N.myClan) { cv.tab = 'home'; render(); } else showScreen('screen-bloomville'); }
     else if (a === 'cl-tab') { cv.tab = cv.tab === d.t ? 'home' : d.t; render(); }
     else if (a === 'cl-rank') { cv.rank = d.r; render(); }
