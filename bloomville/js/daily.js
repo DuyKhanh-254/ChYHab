@@ -66,7 +66,8 @@
     if (t.go === 'balloon') openBalloon();
     else if (t.go === 'upgrade') showScreen('screen-bv-upgrade');
     else if (t.go === 'garden') toast('Gieo, tưới và thu hoạch hoa ở vườn nhé!');
-    else toast('Tính năng này sắp ra mắt!');
+    else if (t.go === 'market') showScreen('screen-bv-market');
+    else if (t.go === 'friends') showScreen('screen-bv-friends');
   }
 
   // ---------- Điểm danh ----------

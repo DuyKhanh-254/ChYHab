@@ -95,5 +95,57 @@ window.BLOOMVILLE_CONFIG = {
   balloon: { flowerCount: 5, coinsPerFlower: 160 },
 
   // Sự kiện (mockup 13): tạm chỉ "Coming soon".
-  events: [{ id: 'christmas', name: 'Christmas Event', img: 'bloomville/assets/ui/event_christmas.jpg', status: 'soon' }]
+  events: [{ id: 'christmas', name: 'Christmas Event', img: 'bloomville/assets/ui/event_christmas.jpg', status: 'soon' }],
+
+  // ===== Giai đoạn 3 (MOCK cục bộ, chưa có backend) =====
+  // TODO: toàn bộ giá/giới hạn dưới đây là số tạm, chờ người thiết kế.
+  market: {
+    totalSlots: 15, freeSlots: 1,          // spec: mở sẵn 1 hàng/ô, mở thêm từng ô bằng kim cương
+    unlockBase: 10, unlockStep: 5,         // TODO: giá ô thứ k = base + k*step (kim cương), càng nhiều càng đắt
+    unitPrice: { rose: 30, tulip: 20, sunflower: 40, lily: 36, lavender: 38, daisy: 16, hydrangea: 24, sakura: 32, marigold: 28, orchid: 44, hibiscus: 50 },
+    sellMin: 30, sellMax: 90,              // mock: người lạ mua hàng sau 30-90 giây
+    maxFriends: 50, friendBeds: 3,
+    giftReward: { water: 5 }, helpReward: { coins: 200 }
+  },
+  clan: {
+    members: 30, dailyCap: 20,             // spec: tối đa 30 người; mỗi người nhận tối đa 20 nhiệm vụ/ngày
+    startPoints: 3240, lastMonthRank: 3,   // TODO: hạng tháng trước đang cố định (mock)
+    rivals: [
+      { name: 'Moonlight', members: 30, points: 10420, icon: 'banner4' }, { name: 'Breeze', members: 30, points: 9780, icon: 'banner5' },
+      { name: 'Angel', members: 20, points: 8560, icon: 'banner6' }, { name: 'Blossom', members: 30, points: 8210, icon: 'banner4' },
+      { name: 'Clover', members: 28, points: 7980, icon: 'banner5' }, { name: 'TulipCare', members: 30, points: 7620, icon: 'banner6' },
+      { name: 'FlowerLand', members: 29, points: 7310, icon: 'banner7' }, { name: 'DreamLeaf', members: 28, points: 7050, icon: 'banner8' },
+      { name: 'Sunrise', members: 25, points: 6800, icon: 'banner4' }, { name: 'Petal', members: 27, points: 6520, icon: 'banner7' },
+      { name: 'Meadow', members: 22, points: 6100, icon: 'banner8' }, { name: 'Daisy Club', members: 30, points: 5900, icon: 'banner5' }
+    ],
+    taskPool: [
+      { pid: 'quiz5',  kind: 'quiz',    goal: 5,  pts: 30, title: 'Answer 5 Questions', desc: 'Answer 5 questions in the Quiz.', icon: 'quiz' },
+      { pid: 'quiz10', kind: 'quiz',    goal: 10, pts: 70, title: 'Answer 10 Questions', desc: 'Answer 10 questions in the Quiz.', icon: 'quiz' },
+      { pid: 'water20', kind: 'water',  goal: 20, pts: 40, title: 'Water 20 Flowers', desc: 'Water flowers 20 times.', icon: 'can' },
+      { pid: 'harvest12', kind: 'harvest', goal: 12, pts: 50, title: 'Harvest 12 Flowers', desc: 'Harvest flowers 12 times.', icon: 'basket' },
+      { pid: 'rose6',  kind: 'plant', flower: 'rose', goal: 6, pts: 45, title: 'Plant 6 Roses', desc: 'Plant 6 roses in the garden.', icon: 'rose' },
+      { pid: 'tulip8', kind: 'plant', flower: 'tulip', goal: 8, pts: 60, title: 'Plant 8 Tulips', desc: 'Plant 8 tulips in the garden.', icon: 'tulips' },
+      { pid: 'hydra6', kind: 'plant', flower: 'hydrangea', goal: 6, pts: 55, title: 'Plant 6 Hydrangeas', desc: 'Plant 6 hydrangeas in the garden.', icon: 'hydra' },
+      { pid: 'orchid5', kind: 'plant', flower: 'orchid', goal: 5, pts: 65, title: 'Plant 5 Orchids', desc: 'Plant 5 orchids in the garden.', icon: 'orchid' }
+    ],
+    demoProgress: [{ pid: 'quiz5', progress: 3 }, { pid: 'quiz10', progress: 6 }, { pid: 'harvest12', progress: 4 }, { pid: 'rose6', progress: 2 }, { pid: 'tulip8', progress: 8 }],
+    // Đổi quà bằng điểm clan, giới hạn reset theo tháng (mockup 18)
+    rewards: [
+      { id: 'coins',   name: 'Coins ×20,000', icon: 'coins',   cost: 200,  limit: 20, give: { coins: 20000 } },
+      { id: 'gems',    name: 'Gems ×70',      icon: 'gems',    cost: 500,  limit: 20, give: { gems: 70 } },
+      { id: 'water',   name: 'Energy ×100',   icon: 'water',   cost: 300,  limit: 20, give: { water: 100 } },
+      { id: 'outfit',  name: 'Outfit Ticket ×5', icon: 'outfit', cost: 600, limit: 15, give: { outfitTickets: 5 } },
+      { id: 'premium', name: 'Premium Outfit Ticket ×2', icon: 'premium', cost: 1200, limit: 5, give: { premiumTickets: 2 } },
+      { id: 'flower',  name: 'Random Flower ×1', icon: 'flower', cost: 1000, limit: 3, give: { randomFlower: 1 } },
+      { id: 'frame',   name: 'Avatar Frame ×1', icon: 'frame',  cost: 1500, limit: 1, give: { frames: 1 } }
+    ],
+    // Cây clan theo hạng tháng trước (mockup 20). Chọn được cây ở bậc của hạng mình và các bậc thấp hơn.
+    trees: [
+      { id: 'legendary', label: 'Legendary Tree', badge: 'Rank 1', minRank: 1, maxRank: 1, items: ['legendary'] },
+      { id: 'exclusive', label: 'Exclusive Trees', badge: 'Top 5', minRank: 2, maxRank: 5, items: ['ex1', 'ex2'] },
+      { id: 'standard',  label: 'Standard Trees',  badge: 'Top 6 – 20', minRank: 6, maxRank: 20, items: ['st1', 'st2', 'st3', 'st4'] },
+      { id: 'rustic',    label: 'Rustic Trees',    badge: 'Top 21 – 100', minRank: 21, maxRank: 100, items: ['ru1', 'ru2'] },
+      { id: 'basic',     label: 'Basic Trees',     badge: 'Top 101+', minRank: 101, maxRank: 99999, items: ['ba1', 'ba2'] }
+    ]
+  }
 };

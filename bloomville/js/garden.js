@@ -88,13 +88,13 @@
       <button class="bv-abs bv-img-btn" ${abs(24, 482, 156)} data-act="events"><img src="${U}btn_events.png" alt="Events" /></button>
       <button class="bv-abs bv-img-btn" ${abs(24, 660, 156)} data-act="rewards"><img src="${U}btn_rewards.png" alt="Rewards" /></button>
       ${label('ic_home', 'Home', 410, 735, 'home')}
-      ${label('ic_cart', 'Market', 205, 1118, 'soon')}
+      ${label('ic_cart', 'Market', 205, 1118, 'market')}
       ${label('ic_flower', 'Flower Shop', 800, 985, 'soon')}
       ${label('ic_shirt', 'Outfit Shop', 1030, 1235, 'soon')}
       <div class="bv-beds">${BV.S.beds.map(bedHTML).join('')}</div>
       <button class="bv-abs bv-img-btn" ${absB(84, 36, 228)} data-act="upgrade"><img src="${U}nav_upgrade.png" alt="Upgrade" /></button>
-      <button class="bv-abs bv-img-btn" ${absB(338, 36, 222)} data-act="soon" data-name="Friends"><img src="${U}nav_friends.png" alt="Friends" /></button>
-      <button class="bv-abs bv-img-btn" ${absB(576, 36, 214)} data-act="soon" data-name="Clan"><img src="${U}nav_clan.png" alt="Clan" /></button>
+      <button class="bv-abs bv-img-btn" ${absB(338, 36, 222)} data-act="friends"><img src="${U}nav_friends.png" alt="Friends" /></button>
+      <button class="bv-abs bv-img-btn" ${absB(576, 36, 214)} data-act="clan"><img src="${U}nav_clan.png" alt="Clan" /></button>
       <button class="bv-abs bv-img-btn" ${absB(804, 36, 228)} data-act="soon" data-name="Collection"><img src="${U}nav_collection.png" alt="Collection" /></button>
       `;
     updateTimers();
@@ -150,6 +150,7 @@
     setTimeout(() => {
       closeModal();
       if (ok) {
+        BV.track('quiz', 1);
         const g = BV.harvest(i);
         if (g) toast(`+${g.n} ${BV.flowerDef(g.flower).name} · +${g.essence} tinh tuý`);
       } else toast('Chưa đúng, thử lại nhé!');
@@ -220,13 +221,16 @@
   function go(id) { showScreen(id); }
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-act]'); if (!t) return;
-    const scr = t.closest('#screen-bloomville, #screen-bv-home, #screen-bv-upgrade'); if (!scr) return;
+    const scr = t.closest('#screen-bloomville, #screen-bv-home, #screen-bv-upgrade, #screen-bv-market, #screen-bv-friends, #screen-bv-clan'); if (!scr) return;
     const a = t.dataset.act;
     if (a === 'soon') soon(t.dataset.name || '');
     else if (a === 'hub') go('screen-games');
     else if (a === 'garden') go('screen-bloomville');
     else if (a === 'home') go('screen-bv-home');
     else if (a === 'upgrade') go('screen-bv-upgrade');
+    else if (a === 'market') go('screen-bv-market');
+    else if (a === 'friends') go('screen-bv-friends');
+    else if (a === 'clan') go('screen-bv-clan');
     else if (a === 'close') closeModal();
     else if (a === 'pick') { selSeed = t.dataset.f; if ((BV.S.seeds[selSeed] || 0) > 0) drawSeeds(); else { selSeed = null; toast('Hết hạt giống này rồi!'); drawSeeds(); } }
     else if (a === 'plant') {
@@ -268,5 +272,5 @@
     if (BV.tick()) renderGarden(); else updateTimers();
   }, 1000);
 
-  window.BVUI = { renderGarden, renderHome, renderUpgrade, toast };
+  window.BVUI = { renderGarden, renderHome, renderUpgrade, toast, hud, abs, fmt, esc, dropSvg, gemSvg };
 })();

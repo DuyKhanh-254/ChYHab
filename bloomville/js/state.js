@@ -61,6 +61,7 @@
     const n = Math.min(C.garden.plotsPerBed, S.seeds[flowerId] || 0);
     if (n <= 0) return 0;
     S.seeds[flowerId] -= n;
+    track('plant:' + flowerId, n);
     S.beds[i] = { st: 'seeded', flower: flowerId, n };
     save();
     return n;
@@ -123,7 +124,7 @@
   function ensureDay() {
     if (S.daily.day !== todayKey()) S.daily = { day: todayKey(), progress: {}, claimed: {}, final: false };
   }
-  function track(kind, n) { ensureDay(); S.daily.progress[kind] = (S.daily.progress[kind] || 0) + (n || 1); save(); }
+  function track(kind, n) { ensureDay(); S.daily.progress[kind] = (S.daily.progress[kind] || 0) + (n || 1); save(); if (window.BVNet) window.BVNet.onTrack(kind, n || 1); }
   // Cộng thưởng: { water, coins, hearts, gems, outfitTickets, premiumTickets }
   function grant(r) {
     ['water', 'coins', 'hearts', 'gems', 'outfitTickets', 'premiumTickets'].forEach(k => { if (r[k]) S[k] = (S[k] || 0) + r[k]; });
