@@ -222,9 +222,15 @@
 /* ===== Giai đoạn 3: Market / Friends / Clan ===== */
 .bv-clanbg { background: linear-gradient(#8fd0f5 0%, #7fc79a 28%, #4f9a4a 100%); }
 .bv-clanfx { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 30%, rgba(255,246,190,.55), transparent 60%), linear-gradient(#86cdf2 0%, #6fbf7a 32%, #3f8f46 100%); }
-.bv-clanfx.home { background: url(../assets/social/clan_forest2.jpg) center bottom/100% auto no-repeat, linear-gradient(#86cdf2 0%, #6fbf7a 30%, #3f8f46 100%); }
-.bv-clanfx.home::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 55%; background: linear-gradient(#86cdf2 0%, #78c68f 55%, rgba(63,143,70,0) 100%); }
-.bv-clanfx.home::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 49%; background: transparent; }
+.bv-clanfx.home { overflow: hidden; background:
+  radial-gradient(ellipse 22% 26% at 0% 34%, rgba(110,70,36,.85), rgba(110,70,36,0) 100%),
+  radial-gradient(ellipse 22% 26% at 100% 34%, rgba(110,70,36,.85), rgba(110,70,36,0) 100%),
+  radial-gradient(ellipse 60% 22% at 50% 42%, rgba(255,243,170,.55), rgba(255,243,170,0) 100%),
+  radial-gradient(ellipse 80% 16% at 20% 24%, rgba(96,176,80,.8), rgba(96,176,80,0) 100%),
+  radial-gradient(ellipse 80% 16% at 82% 22%, rgba(96,176,80,.8), rgba(96,176,80,0) 100%),
+  linear-gradient(#8fd3f6 0%, #a5d9c2 16%, #6fb65e 32%, #4d9244 46%, #3f7f3a 56%); }
+.bv-clanfx.home::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1%; height: 72%; background: url(../assets/social/clan_forest2.jpg) center bottom/128% auto no-repeat;
+  -webkit-mask-image: linear-gradient(transparent 0, #000 22%); mask-image: linear-gradient(transparent 0, #000 22%); }
 .bv-msign, .bv-csign { z-index: 3; }
 .bv-sicon { position: absolute; left: calc(100cqw / 1181 * 24); top: calc(100cqw / 1181 * -34); width: calc(100cqw / 1181 * 110); height: auto; }
 .bv-msign b { margin-left: calc(100cqw / 1181 * 60); }

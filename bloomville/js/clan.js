@@ -80,7 +80,7 @@
     const N = NET.N;
     if (!N.myClan) { el.innerHTML = UI.hud({ menu: true }); noClan(); return; }
     const body = { home: viewHome, ranking: viewRanking, tasks: viewTasks, rewards: viewRewards, tree: viewTree }[cv.tab]();
-    el.innerHTML = `<div class="bv-clanfx${cv.tab === 'home' ? ' home' : ''}"></div>${header()}${body}`;
+    el.innerHTML = `<div class="bv-clanfx${cv.tab === 'home' ? ' home' : ''}">${cv.tab === 'home' ? '<i class="bv-sky"></i>' : ''}</div>${header()}${body}`;
   }
 
   function noClan() {
