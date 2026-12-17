@@ -351,3 +351,6 @@
 .bv-tree { flex: 1; border: 0; background: none; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: calc(100cqw / 1181 * 6); } .bv-tree img { width: 100%; max-height: calc(100cqw / 1181 * 220); object-fit: contain; border-radius: calc(100cqw / 1181 * 30); }
 .bv-radio { width: calc(100cqw / 1181 * 40); height: calc(100cqw / 1181 * 40); border-radius: 50%; border: 3px solid #9a8a78; background: #fff; box-sizing: border-box; } .bv-radio.on { border-color: #5fb23a; background: radial-gradient(#5fb23a 45%, #fff 50%); }
 .bv-tier.legendary .bv-trees img { max-height: none; }
+
+.bv-cmem img.chibi { border: 0; border-radius: 0; box-shadow: none; aspect-ratio: auto; height: auto; filter: drop-shadow(0 3px 3px rgba(40,60,20,.4)); }
+.bv-cmem:has(.chibi) { transform: translate(-50%, -88%); }

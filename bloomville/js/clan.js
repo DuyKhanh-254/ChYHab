@@ -80,8 +80,8 @@
     const ms = NET.N.members.slice(0, 20), n = ms.length;
     return ms.map((m, i) => {
       const ang = Math.PI * 2 * (i / n) + Math.PI / 2 + 0.15, x = 50 + 44 * Math.cos(ang), y = 72 + 9 * Math.sin(ang);
-      const s = 96 + 56 * Math.sin(ang);   // phía trước (y lớn) to hơn, phía sau nhỏ hơn
-      return `<button class="bv-cmem" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--s:${s.toFixed(0)};z-index:${Math.round(y)}" data-act="cl-mem" data-n="${esc(m.name)}"><img src="${SO}av_${m.av}.png" alt="" /><i>${esc(m.name)}</i></button>`;
+      const s = 86 + 52 * Math.sin(ang);   // phía trước (y lớn) to hơn, phía sau nhỏ hơn
+      return `<button class="bv-cmem" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--s:${s.toFixed(0)};z-index:${Math.round(y)}" data-act="cl-mem" data-n="${esc(m.name)}"><img class="chibi" src="${SO}chibi/c${(i % 6) + 1}.png" alt="" /><i>${esc(m.name)}</i></button>`;
     }).join('');
   }
 
