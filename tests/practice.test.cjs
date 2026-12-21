@@ -14,7 +14,7 @@ test('GS filters senses before sampling or picking distractors',()=>{
   const round=buildRound(pool);
   for(const [mode,n] of Object.entries({gap:14,en:3,vi:3}))
     assert.equal(round.filter(q=>q.mode===mode).length,n);
-  assert.ok(round.every(q=>q.options.includes(q.answer)&&!q.options.includes('gia súc')));
+  assert.ok(round.every(q=>(q.mode==='gap'?q.prompt.includes('_')&&q.answer===q.entry.word:q.options.includes(q.answer))&&!q.options.includes('gia súc')));
 });
 test('A2 includes A1 and learned A2 only, even when B2 sense is due',()=>{
   const pool=gamePool(catalog,{track:'cefr',level:'A2'},['book','verb'],['advice']);

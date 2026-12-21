@@ -49,15 +49,16 @@ function buildRound(pool) {
   const count = Math.round(words.length * .15);
   const modes = shuffled(words.map((_,i) => i<count ? 'en' : i<2*count ? 'vi' : 'gap'));
   return words.map((entry,i) => {
-    const letters = [...entry.word.matchAll(/[a-z]/gi)];
-    const pos = shuffled(letters)[0].index;
     const mode = modes[i];
+    if (mode==='gap') {
+      const prompt=entry.word[0]+entry.word.slice(1).replace(/[a-z]/gi,'_');
+      return {entry,mode,prompt,answer:entry.word.toLowerCase(),options:[]};
+    }
     const key = mode==='en' ? 'meaning' : 'word';
-    const answer = mode==='gap' ? entry.word[pos] : entry[key];
-    const alternatives = mode==='gap' ? [...'abcdefghijklmnopqrstuvwxyz'] : pool.map(w=>w[key]);
+    const answer = entry[key];
+    const alternatives = pool.map(w=>w[key]);
     const others = shuffled([...new Set(alternatives)].filter(x=>x!==answer)).slice(0,3);
-    const prompt = mode==='gap' ? entry.word.slice(0,pos)+'_'+entry.word.slice(pos+1) :
-      mode==='en' ? entry.word : entry.meaning;
+    const prompt = mode==='en' ? entry.word : entry.meaning;
     return {entry,mode,prompt,answer,options:shuffled([answer,...others])};
   });
 }
