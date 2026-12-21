@@ -413,7 +413,7 @@ const Arcade = (() => {
       input.classList.toggle('bad',!!t&&!candidates.length);
       meteors.forEach(m=>render(m,m===target));
     }
-    const lanes=[22,50,78];
+    const lanes=[27,50,73];
     function spawn(entry,t) {
       const el=document.createElement('div');
       el.className='m';
