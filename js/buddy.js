@@ -12,10 +12,11 @@ const Buddy = (() => {
   const themes=['🌿','☁️','🌙','🌴','🍁','⛄','🌸','🌷','🐠'];
   let mode,profile,chat,key;
   let useAI=false;
-  const local=['http://127.0.0.1:8769','http://localhost:8769'].includes(location.origin);
+  const local=typeof BuddyLocal==='function' ? BuddyLocal : null;
+  const storage=()=>screen.hasAttribute('data-tab-history')?sessionStorage:localStorage;
   const avatar=()=>sprite(mode[1]);
   function save() {
-    try {localStorage.setItem(key,JSON.stringify(profile));}
+    try {storage().setItem(key,JSON.stringify(profile));}
     catch {window.alert('Storage unavailable. This chat is temporary.');}
   }
   function start() {
@@ -31,7 +32,7 @@ const Buddy = (() => {
       key='chybuddy.v1.'+mode[0];
       profile={name:'ChyChy',theme:[0,1,7,2,0][i],chats:[]};
       try {
-        const stored=JSON.parse(localStorage.getItem(key));
+        const stored=JSON.parse(storage().getItem(key));
         if(Array.isArray(stored?.chats)) profile=stored;
       } catch {}
       topics();
@@ -44,7 +45,7 @@ const Buddy = (() => {
       <h1>CHOOSE A TOPIC</h1><p>${mode[0]} · Pick a topic to chat about!</p>
       ${local?'<label class="ai"><input type="checkbox" '+(useAI?'checked':'')+'> Local AI · Ollama on this computer</label>':''}
       <div class="tiles">${list.map((name,i)=>'<button><b>'+icons[i]+'</b>'+name+'</button>').join('')}</div>
-      <form><input autocomplete="off" spellcheck="false" maxlength="70" required placeholder="✏️ TYPE YOUR OWN TOPIC" aria-label="Your topic"><button>➜</button></form>
+      <form><input autocomplete="off" spellcheck="false" maxlength="70" required placeholder="✏️ TYPE YOUR OWN TOPIC" aria-label="Your topic"><button aria-label="Start this topic">➜</button></form>
       ${profile.chats.length?'<button class="history">Archived Chats · '+profile.chats.length+'</button>':''}`,roles);
     if(local) find('.ai input').onchange=e=>{useAI=e.target.checked;};
     screen.querySelectorAll('.tiles button').forEach((b,i)=>b.onclick=()=>begin(list[i]));
@@ -104,12 +105,7 @@ const Buddy = (() => {
       screen.addEventListener('close',cancel,{once:true});
       find('.back').onclick=()=>{cancel();topics();};
       try {
-        const reply=await fetch('/coach',{method:'POST',redirect:'error',
-          headers:{'Content-Type':'application/json'},
-          signal:controller.signal,
-          body:JSON.stringify({role:mode[0],topic:chat.topic,words:chat.words,messages:chat.messages.slice(-6)})});
-        if(!reply.ok) throw Error();
-        const {text:response}=await reply.json();
+        const response=await local(mode[0],pending,controller.signal);
         if(pending!==chat || !screen.open || !form.isConnected) return;
         if(typeof response!=='string'||!response.trim()) throw Error();
         chat.turn++;
@@ -133,7 +129,7 @@ const Buddy = (() => {
   }
   function render() {
     view('chat theme'+Number(profile.theme),`
-      <div class="chatbar">${back}${avatar()}<div><strong>${escape(profile.name)} 💕</strong><br>${mode[0]} · ${useAI?"Local AI":"Scripted demo"}</div><button class="more">•••</button></div>
+      <div class="chatbar">${back}${avatar()}<div><strong>${escape(profile.name)} 💕</strong><br>${mode[0]} · ${useAI?"Local AI":"Scripted demo"}</div><button class="more" aria-label="Chat settings">•••</button></div>
       <div class="subject">${escape(chat.topic)} · ${escape(chat.words.join(' / '))}</div>
       <div class="messages">${chat.messages.map(m=>`<div class="${m.mine?'mine':'theirs'}">${m.mine?'':avatar()}<div>${escape(m.text)}<small>${escape(m.time)} ${m.mine?'✓✓':''}</small></div></div>`).join('')}</div>
       <form><button type="button" class="plus" aria-label="Stickers">＋</button><input autocomplete="off" spellcheck="false" maxlength="500" placeholder="Type a message" aria-label="Message" required><button aria-label="Send">➤</button></form>`,topics);
