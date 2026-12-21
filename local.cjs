@@ -3,7 +3,9 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const {duel}=require('./duel.cjs');
+const {duel,vocab}=require('./duel.cjs');
+const {gameCatalog}=require('./js/game-pool.js');
+const flipRoom=require('./flip-room.cjs').local(new Set(gameCatalog(vocab).map(w=>w.id)));
 async function coach({role,topic,words,messages}) {
   const system='You are ChyChy, a friendly English tutor speaking as a '+role+
     '. Use simple English. Keep it school-safe, non-romantic, never ask for private details. Topic: '+topic+
@@ -34,6 +36,10 @@ if(require.main===module) http.createServer(async(req,res)=>{
       req.setEncoding('utf8');
       for await(const part of req) {raw+=part;if(raw.length>32768) return send(413,{});}
       const body=JSON.parse(raw);
+      if(url.pathname==='/word-room') {
+        const {status,data}=flipRoom(body);
+        return send(status,data);
+      }
       if(url.pathname==='/duel') return send(200,duel(body));
       if(url.pathname==='/coach') return send(200,await coach(body));
       return send(404,{});

@@ -4,6 +4,7 @@ const Arcade = (() => {
   const screen = document.querySelector('#arcade');
   const find = selector => screen.querySelector(selector);
   const sprite = n => '<i aria-hidden="true" class="sprite s'+n+'"></i>';
+  const face = mood => '<i aria-hidden="true" class="astronaut '+mood+'"></i>';
   const escape = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
   const logo = '<b class="brand">ChYHab🌱</b>';
   const back = '<button class="back" aria-label="Back">‹</button>';
@@ -16,18 +17,24 @@ const Arcade = (() => {
     screen.scrollTop = 0;
     screen.focus();
   }
-  function menu(single=false) {
-    view('space',back+logo+`
+  function menu(mode='') {
+    const duel=mode==='duel';
+    const count=mode ? Math.min(20,Practice.pool().length) : 0;
+    view('space meteor-menu'+(mode?' launching':''),back+logo+`
       <h1>Meteor Blast</h1>
-      <strong class="banner">${single?'Vocabulary Game':'Choose Game Mode'}</strong>
-      <div class="pilot">${sprite(0)}</div>
-      ${single?'<button class="launch">▶ Start</button><div class="ship">'+sprite(0)+'</div>':
-      '<div class="modes"><button>'+sprite(3)+'<b>Single</b></button><button>'+sprite(4)+'<b>1v1</b><small>Local room</small></button></div>'}`,
-      single?()=>menu():null);
-    if(single) find('.launch').onclick = ()=>play();
+      <strong class="banner">${duel?'1v1 · Vocabulary Game':mode?'Vocabulary Game':'Choose Game Mode'}</strong>
+      <div class="pilot">${face('peek')}</div>
+      ${mode?`<button class="launch"><i aria-hidden="true">▶</i> Start</button>
+        ${count<20?'<p class="short-deck">Only '+count+' words available. Short round.</p>':''}
+        <div class="ship">${sprite(0)}</div>`:`
+      <div class="modes">
+        <button><span>${sprite(3)}${sprite(2)}</span><b>Single</b></button>
+        <button><span>${sprite(3)}<i aria-hidden="true">VS</i>${sprite(4)}${sprite(2)}${sprite(2)}</span><b>1v1</b></button>
+      </div>`}`,mode?()=>menu():null);
+    if(mode) find('.launch').onclick = ()=>duel?lobby():play();
     else {
-      find('.modes button').onclick=()=>menu(true);
-      find('.modes button:last-child').onclick=()=>lobby();
+      find('.modes button').onclick=()=>menu('single');
+      find('.modes button:last-child').onclick=()=>menu('duel');
     }
   }
   let current,access,guestRoom;
@@ -241,19 +248,20 @@ const Arcade = (() => {
     const multi=rival!==null;
     const draw=rival===score;
     const title=draw?'Draw!':multi?(win?'You Win!':'You Lose!'):(win?'Victory!':'Game Over!');
-    const coins=draw?'0':multi?(win?'+20':'−10'):(win?'+10':'−5');
-    view('space final',logo+`
-      <div class="champ">${sprite(win?0:1)}</div>
+    const coins=GameRewards.meteor(multi,draw?'draw':win?'win':'loss');
+    const avatar=(name,id,points,leader)=>`<div>${leader?'<i class="crown" aria-label="Winner">♛</i>':''}
+      ${sprite(id)}<b>${name}</b><strong><span>★</span> ${points}</strong></div>`;
+    view('space final summary'+(multi?' multiplayer':''),logo+`
+      <div class="champ">${face(draw?'peek':win?'victor':'tears')}</div>
       <h1>${title}</h1>
       <div class="board">
-      ${multi?`<b>${access?'Online':'Local'} 1v1</b>
-        <div class="versus"><div>${sprite(3)}You · ${score}</div>VS<div>${sprite(4)}Opponent · ${rival}</div></div>`:
-        `<b>👤 Single</b><div class="prize">${win?'🏆':'💔'}</div>
+      ${multi?`<div class="versus">${avatar('You',3,score,score>rival)}<em>VS</em>${avatar('Opponent',4,rival,rival>score)}</div>`:
+        `<b class="badge">Single</b><div class="prize">${win?'🏆':'💔'}</div>
         <div class="points">Score<strong>${score}/${total}</strong></div>
-        <p>✅ ${score}　 ❌ ${misses.length}　 🎯 ${Math.round(score/total*100)}%</p>`}
-        ${misses.length?'<details><summary>Review words</summary>'+misses.map(w=>w.word+' · '+w.meaning).join('<br>')+'</details>':''}
-        <div class="reward">🎁 ${win?'Reward':'Penalty'} · ${coins} coins</div>
+        <p class="stats"><span>✅ ${score}</span><span>❌ ${misses.length}</span><span>🎯 ${Math.round(score/total*100)}%</span></p>`}
+        <div class="reward"><b>🎁 ${draw?'Draw':win?'Reward':'Penalty'}</b><strong>${GameRewards.signed(coins)} coins</strong></div>
         <small>Preview only · No coins changed</small>
+        ${misses.length?'<details><summary>Review words</summary>'+misses.map(w=>escape(w.word)+' · '+escape(w.meaning)).join('<br>')+'</details>':''}
       </div>
       <button class="home" aria-label="Home">⌂</button>
       ${multi&&current?.round?'<button class="rematch">Rematch</button>':''}
@@ -287,10 +295,12 @@ const Arcade = (() => {
         <div class="hud"><button class="back" aria-label="Exit round">ChYHab🌱</button>
         <b>🚀 ${index+1}/${deck.length}</b><b class="life">${hearts()}</b></div>
         ${session?'<div class="live">1v1</div>':''}${preview}<div class="target">
+          <div class="rock">
           ${sprite(2)}
           <div class="prompt">${gap?'<small>'+q.entry.meaning+'</small>':''}${q.prompt}</div>
           ${gap?'<form class="spell"><input required maxlength="80" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Spell the word" placeholder="Type the word"><button>Fire</button></form>':
           '<div class="choices">'+q.options.map((x,i)=>'<button><b>'+'ABCD'[i]+'.</b>'+x+'</button>').join('')+'</div>'}
+          </div>
           <div class="notice" role="status">${gap?'Type the missing letters or the full word':'Choose the translation · 1–'+q.options.length}</div>
         </div>
         <div class="ship">${sprite(0)}</div>`,()=>{leave();home();});
@@ -346,9 +356,14 @@ const Arcade = (() => {
           else if(j===i) el.className='wrong';
         });
         find('.life').textContent=hearts();
+        if(!correct) {
+          find('.ship').innerHTML=sprite(1);
+          const rock=find('.rock');
+          const drop=find('.ship').getBoundingClientRect().top-rock.getBoundingClientRect().bottom;
+          rock.style.setProperty('--drop',Math.max(0,drop+10)+'px');
+        }
         screen.classList.add(correct?'blast':'impact');
-        if(!correct) find('.ship').innerHTML=sprite(1);
-        find('.notice').innerHTML=`${correct?'⭐ +1':'−1 ❤️'} · ${q.entry.word} — ${q.entry.meaning}
+        find('.notice').innerHTML=`${correct?'⭐ +1':'−1 ❤️'} · ${escape(q.entry.word)} — ${escape(q.entry.meaning)}
           <button>${done?'Results':'Next'} ▶</button>`;
         const next=find('.notice button');
         next.onclick=()=>{

@@ -1933,9 +1933,10 @@ function waterGardenPlant() {
 
 // Playable Match-Pairs Mini-game
 function openMatchGameModal() {
-  if (!Practice.ready(openMatchGameModal)) return;
-  initMatchGame();
-  openModal('modal-match-game');
+  WordFlip.start({sound:playSound, quick:() => {
+    initMatchGame();
+    openModal('modal-match-game');
+  }});
 }
 
 function initMatchGame() {

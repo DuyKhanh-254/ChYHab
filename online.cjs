@@ -6,8 +6,11 @@ const fs=require('node:fs');
 const {randomBytes}=require('node:crypto');
 const {duel,vocab}=require('./duel.cjs');
 const files=['online.html','js/online.js','js/game-pool.js','js/arcade.js','js/practice.js',
-  'css/arcade.css','css/practice.css','css/online.css','assets/cast.png','assets/world.png'];
-const types={'.js':'text/javascript','.html':'text/html','.css':'text/css','.png':'image/png'};
+  'css/arcade.css','css/practice.css','css/online.css','assets/cast.png','assets/world.png',
+  'js/game-rewards.js','css/game-font.css','css/meteor.css','assets/meteor-expressions.png',
+  'assets/nunito-latin-wght-normal.woff2','assets/nunito-vietnamese-wght-normal.woff2','assets/nunito-OFL.txt'];
+const types={'.js':'text/javascript','.html':'text/html','.css':'text/css','.png':'image/png',
+  '.woff2':'font/woff2','.txt':'text/plain'};
 function makeServer(key,origin) {
   if(!/^[a-zA-Z0-9_-]{32,100}$/.test(key)) throw Error('Invalid access key');
   const assets=new Map(files.map(name=>['/'+name,fs.readFileSync(path.join(__dirname,name))]));

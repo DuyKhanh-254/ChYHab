@@ -2,16 +2,30 @@
 
 Chạy `node local.cjs` với Node 22 trở lên rồi mở http://localhost:8769/?games=1. Bản tĩnh vẫn dùng được Single, hội thoại mẫu và Word Flip.
 
-- Để đấu trên cùng máy, mở hai cửa sổ (dùng cửa sổ riêng tư cho hồ sơ khác). Chọn bộ từ ở cả hai, mở Meteor Blast → 1v1. Một người tạo phòng và người kia nhập mã. Hai bên dùng cùng đề từ phần giao nhau của hai bộ. Tối đa 20 câu, 3 tim mỗi người, điểm bằng nhau là hòa. Rời trận sẽ hủy phòng. Phòng cục bộ chỉ lưu tạm trong RAM. Để chơi từ hai máy qua Internet, xem mục Meteor 1v1 thường trực bên dưới.
+- Để đấu trên cùng máy, mở hai cửa sổ (dùng cửa sổ riêng tư cho hồ sơ khác). Chọn bộ từ ở cả hai, mở Meteor Blast → 1v1 → Start. Một người tạo phòng và người kia nhập mã. Hai bên dùng cùng đề từ phần giao nhau của hai bộ. Tối đa 20 câu, 3 tim mỗi người, điểm bằng nhau là hòa. Khi đủ 20 từ, có 14 câu điền chữ, 3 câu Anh → Việt và 3 câu Việt → Anh. Khi thiếu từ, lượt chơi ngắn hơn. Rời trận sẽ hủy phòng. Phòng cục bộ chỉ lưu tạm trong RAM. Để chơi từ hai máy qua Internet, xem mục Meteor 1v1 thường trực bên dưới.
 - ChyBuddy mặc định dùng kịch bản. Chế độ AI tùy chọn cần Ollama và qwen3.5:2b đã có sẵn trên máy. Chỉ gửi chủ đề, vai, hai từ và tối đa sáu tin gần nhất đến mô hình trên 127.0.0.1. Không tự tải mô hình. Nếu phản hồi lỗi, rỗng hoặc quá 20 giây, giao diện sẽ báo và chuyển về kịch bản. Có thể chọn lại Local AI ở màn chủ đề khi mô hình đã sẵn sàng.
 - ChyBuddy kiểm tra trước một số mẫu lỗi phổ biến và nhắc từ còn thiếu ở lượt đầu và lượt thử lại. Việc nhận ra từ trong câu chưa xác nhận người học dùng đúng nghĩa. Cả quy tắc và mô hình đều có thể bỏ sót hoặc góp ý sai. Lịch sử nằm trong trình duyệt theo vai, có thể xóa từng cuộc trò chuyện. Không dùng hồ sơ trình duyệt chung cho dữ liệu riêng tư.
-- Xu chỉ để minh họa. Không triển khai máy chủ thử nghiệm này ra Internet.
+- Không đưa máy chủ cục bộ có chức năng hội thoại lên Internet.
 
 ## Chơi thử Word Flip
 
-Mở [Word Flip](https://chyhab-word-flip.nvuacademy.workers.dev/) để ghép bốn cặp Anh–Việt. Bộ mặc định là Global Success lớp 8 Unit 1 trộn lớp 7. Có thể chọn bộ khác rồi chơi lại. Bản thử dùng chung mã ghép cặp với ứng dụng và chạy độc lập với tài khoản, ví, phòng đấu và máy chủ hội thoại.
+Mở [Word Flip](https://chyhab-word-flip.nvuacademy.workers.dev/). Bộ thử mặc định là Global Success lớp 8 Unit 1 trộn lớp 7. Bấm **Settings → Change word set** để đổi bộ. Bản thử chỉ nhớ lựa chọn trong thẻ trình duyệt hiện tại. Trong ứng dụng chính, cả ba trò dùng bộ từ đang học của hồ sơ hiện tại. Với CEFR, đánh dấu từ đã học ở mức hiện tại hoặc thấp hơn. Với Global Success, chọn unit đã học tới và có thể trộn từ lớp dưới. Kho hiện tại có các từ chọn lọc lớp 7 và lớp 8.
 
-Để kiểm tra bản tĩnh, chạy `node cloud/word-flip/build.cjs` từ thư mục repo và dùng máy chủ HTTP cục bộ chỉ phục vụ thư mục `cloud/word-flip/.site`.
+- **Single** cho xem trước, úp thẻ rồi bắt đầu đếm giờ. Chạm hai thẻ hoặc dùng phím mũi tên và Enter. Mỗi cặp đúng được cộng thời gian. Có từ 3 tới 15 cặp. Khi bộ từ nhỏ hơn yêu cầu, bảng giảm số cặp và hiện thông báo. Từ vòng 9 trở đi, mỗi vòng đủ bộ có 30 thẻ, 6 giây xem trước, 140 giây chơi và tối đa 185 giây sau thưởng.
+- **1v1 → Create room → Copy invitation** trên trang thử để mời bạn. Người kia mở liên kết và bấm **Join**. Cũng có thể nhập mã phòng 12 ký tự. Hai bên ghép trên cùng bố cục với phần giao của hai bộ từ. Đồng hồ của từng bên cộng giây theo số cặp ghép đúng. Khi cả hai ghép xong, cùng bấm **Next** để tiếp tục. Bên hết giờ trước khi ghép xong thua, hai bên cùng hết giờ thì hòa. Bấm **Rematch** ở cả hai máy để chơi lại. Nếu mất mạng, giữ nguyên thẻ hoặc tải lại trong thẻ đó. Đồng hồ vẫn chạy trong lúc mất mạng.
+- **Quick match** giữ trò ghép nhanh tối đa bốn cặp cũ. Bản tại localhost hỗ trợ hai thẻ trên cùng máy. Dùng trang thử riêng cho hai máy khác nhau.
+
+Máy chủ Word Flip chỉ nhận mã phòng, mã phiên của thẻ, ID từ có sẵn trong kho, thao tác với cặp thẻ và yêu cầu điều khiển trận. Đối thủ chỉ nhận bộ thẻ chung, số cặp đã ghép, trạng thái sẵn sàng và kết quả. Phòng tự dọn sau 30 phút không có thao tác chơi hoặc 3 phút sau khi kết thúc. Chạy `node cloud/word-flip/build.cjs` để đóng gói. Có thể kiểm thử phòng cục bộ với `wrangler dev --local` trong `cloud/word-flip`. Chạy `node --test` ở thư mục gốc để kiểm tra luật chơi và các dịch vụ.
+
+## Xu trong các chế độ mới
+
+`js/game-rewards.js` chỉ tính số xu hiển thị. Các chế độ mới không ghi vào ví. Trò ghép nhanh cũ trong ứng dụng vẫn giữ phần thưởng có sẵn. Bản thử độc lập không có ví.
+
+- Meteor dùng bảng mô tả bằng chữ. Single thắng +10, thua −5. Đấu 1v1 thắng +20, thua −10, hòa 0.
+- Word Flip dùng bảng từng vòng. Single lần lượt thưởng 5, 6, 8, 10, 12, 14, 16, 18 và từ vòng 9 mỗi vòng 20 xu. Hết giờ giữ tổng các vòng đã hoàn thành. Trong 1v1, người thắng được tổng tới vòng kết thúc. Phạt người thua một nửa từng vòng, làm tròn lên trước khi cộng dồn. Hòa 0.
+- Khi tích hợp ví tài khoản, máy chủ cần xác nhận kết quả và ghi giao dịch đúng một lần cho mỗi người chơi, trận và mốc thưởng. Không lấy giá trị xem trước ở trình duyệt làm số tiền ghi ví.
+
+Phông [Nunito](https://fontsource.org/fonts/nunito/use) đi kèm app ở hai bộ Latin và tiếng Việt. Xem giấy phép trong `assets/nunito-OFL.txt`.
 
 ## Đối chiếu từ vựng Global Success
 
