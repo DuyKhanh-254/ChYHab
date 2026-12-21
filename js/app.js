@@ -141,7 +141,7 @@ function showScreen(targetId) {
   // Contextual screen refresh hooks
   if (targetId === 'screen-grammar') renderGrammarRoadmap();
   if (targetId === 'screen-shop') renderShopItems(currentShopCategory);
-  if (targetId === 'screen-games') renderGarden();
+  if (targetId === 'screen-games') { renderGarden(); Practice.refresh(); }
   if (targetId === 'screen-practice-flashcard' ||
       targetId === 'screen-practice-pronunciation' ||
       targetId === 'screen-practice-choose' ||
@@ -727,6 +727,7 @@ function nextCard(type) {
   if (type === 'correct' && v) {
     playSound('correct');
     appState.srsDue = appState.srsDue.filter(id => id !== v.id);
+    Practice.remember(v.id);
     appState.vocabLearned += 1;
     addReward(15, 10, 1);
     showXpToast(`+15 XP · Đã nhớ "${v.word}"!`);
@@ -1865,6 +1866,7 @@ function openSrsReviewModal() {
 }
 
 function markSrsWordDone(wordId) {
+  Practice.remember(wordId);
   appState.srsDue = appState.srsDue.filter(id => id !== wordId);
   addReward(15, 10, 1);
   playSound('correct');
@@ -1932,15 +1934,17 @@ function waterGardenPlant() {
 // Playable Match-Pairs Mini-game
 let matchSelected = null;
 let matchMatchedCount = 0;
+let matchTotal = 0;
 
 function openMatchGameModal() {
+  if (!Practice.ready(openMatchGameModal)) return;
   initMatchGame();
   openModal('modal-match-game');
 }
 
 function initMatchGame() {
-  const bank = window.CHYHAB_VOCAB || [];
-  const chosen = [...bank].sort(() => Math.random() - 0.5).slice(0, 4);
+  const chosen = Practice.pool().slice(0, 4);
+  matchTotal = chosen.length;
   matchSelected = null;
   matchMatchedCount = 0;
 
@@ -1951,7 +1955,7 @@ function initMatchGame() {
   });
   tiles.sort(() => Math.random() - 0.5);
 
-  document.getElementById('match-game-status').textContent = 'Chọn cặp từ tiếng Anh và nghĩa tiếng Việt tương ứng (0/4 cặp):';
+  document.getElementById('match-game-status').textContent = `Ghép từ với nghĩa (0/${matchTotal} cặp)`;
   document.getElementById('match-game-grid').innerHTML = tiles.map((t, i) => `
     <button class="match-tile" data-id="${t.id}" data-side="${t.side}" onclick="handleMatchTileClick(this)">${t.label}</button>
   `).join('');
@@ -1976,9 +1980,9 @@ function handleMatchTileClick(btn) {
     btn.classList.add('matched');
     matchMatchedCount += 1;
     playSound('correct');
-    document.getElementById('match-game-status').textContent = `Tuyệt vời! Đã ghép đúng ${matchMatchedCount}/4 cặp:`;
+    document.getElementById('match-game-status').textContent = `Tuyệt vời! Đã ghép đúng ${matchMatchedCount}/${matchTotal} cặp:`;
 
-    if (matchMatchedCount === 4) {
+    if (matchMatchedCount === matchTotal) {
       addReward(30, 20, 1);
       appState.gardenWater += 1;
       saveState();

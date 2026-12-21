@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/upgrade.css?v=1" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/practice.css">
 </head>
 <body>
 
@@ -2399,12 +2400,19 @@
               </div>
 
               <p class="study-subtitle">Ôn tập từ vựng &amp; ngữ pháp qua trò chơi phản xạ nhanh:</p>
+              <button class="btn-secondary btn-block" id="practice-set" onclick="Practice.configure()">Chọn bộ từ ôn tập</button>
               <div class="games-grid">
-                <div class="game-card" onclick="openMatchGameModal()">
+                <button class="game-card" onclick="Practice.meteor()">
+                  <span class="game-img">☄️</span><strong>Meteor Blast</strong><span>Chơi đơn · 3 tim</span>
+                </button>
+                <button class="game-card" onclick="Practice.buddy()">
+                  <span class="game-img">💬</span><strong>ChyBuddy</strong><span>Hội thoại mẫu</span>
+                </button>
+                <button class="game-card" onclick="openMatchGameModal()">
                   <div class="game-img">🧩</div>
-                  <strong>Ghép đôi từ vựng</strong>
+                  <strong>Word Flip · Ghép đôi</strong>
                   <span>+30 XP · Chơi ngay</span>
-                </div>
+                </button>
                 <div class="game-card" onclick="openMicroTaskModal()">
                   <div class="game-img">⚡</div>
                   <strong>Đua 60 giây</strong>
@@ -2921,7 +2929,7 @@
         <div class="modal-sheet">
           <div class="sheet-handle"></div>
           <div class="modal-header">
-            <h3>🧩 Ghép đôi Từ &amp; Nghĩa</h3>
+            <h3>🧩 Word Flip</h3>
             <button class="modal-close-btn" onclick="closeModal('modal-match-game')">✕</button>
           </div>
           <div class="modal-body">
@@ -2946,6 +2954,12 @@
   </main> <!-- /#app-container -->
 
   <script src="js/data.js?v=1"></script>
-  <script src="js/app.js?v=3"></script>
+  <dialog id="practice" aria-labelledby="practice-title">
+    <header><h2 id="practice-title"></h2><button aria-label="Đóng" onclick="this.closest('dialog').close()">✕</button></header>
+    <section></section>
+  </dialog>
+  <script src="js/game-pool.js"></script>
+  <script src="js/app.js?v=4"></script>
+  <script src="js/practice.js"></script>
 </body>
 </html>
