@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Word Flip · ChYHab</title>
+  <link rel="stylesheet" href="practice.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <main id="modal-match-game">
+    <header><span>ChYHab 🌱</span><small>Luyện từ vựng</small></header>
+    <h1>🧩 Word Flip</h1>
+    <button id="practice-set"></button>
+    <p>Chọn một thẻ tiếng Anh và thẻ nghĩa tiếng Việt tương ứng.</p>
+    <div id="match-game-status" role="status"></div>
+    <div id="match-game-grid" class="match-game-grid"></div>
+    <button id="another">↻ Chơi bộ từ mới</button>
+    <footer>Bản chơi thử · Không tính xu hay lưu tiến độ</footer>
+  </main>
+  <dialog id="practice" aria-labelledby="practice-title">
+    <header><h2 id="practice-title"></h2><button aria-label="Đóng">✕</button></header>
+    <section></section>
+  </dialog>
+  <script src="words.js"></script>
+  <script src="game-pool.js"></script>
+  <script src="practice.js"></script>
+  <script src="word-flip.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

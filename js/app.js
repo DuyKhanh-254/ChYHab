@@ -1932,10 +1932,6 @@ function waterGardenPlant() {
 }
 
 // Playable Match-Pairs Mini-game
-let matchSelected = null;
-let matchMatchedCount = 0;
-let matchTotal = 0;
-
 function openMatchGameModal() {
   if (!Practice.ready(openMatchGameModal)) return;
   initMatchGame();
@@ -1943,62 +1939,13 @@ function openMatchGameModal() {
 }
 
 function initMatchGame() {
-  const chosen = Practice.pool().slice(0, 4);
-  matchTotal = chosen.length;
-  matchSelected = null;
-  matchMatchedCount = 0;
-
-  const tiles = [];
-  chosen.forEach(w => {
-    tiles.push({ id: w.id, side: 'en', label: w.word });
-    tiles.push({ id: w.id, side: 'vi', label: w.meaning });
-  });
-  tiles.sort(() => Math.random() - 0.5);
-
-  document.getElementById('match-game-status').textContent = `Ghép từ với nghĩa (0/${matchTotal} cặp)`;
-  document.getElementById('match-game-grid').innerHTML = tiles.map((t, i) => `
-    <button class="match-tile" data-id="${t.id}" data-side="${t.side}" onclick="handleMatchTileClick(this)">${t.label}</button>
-  `).join('');
-}
-
-function handleMatchTileClick(btn) {
-  if (btn.classList.contains('matched') || btn === matchSelected) return;
-
-  if (!matchSelected) {
-    matchSelected = btn;
-    btn.classList.add('selected');
-    playSound('pop');
-    return;
-  }
-
-  const first = matchSelected;
-  matchSelected = null;
-
-  if (first.dataset.id === btn.dataset.id && first.dataset.side !== btn.dataset.side) {
-    first.classList.remove('selected');
-    first.classList.add('matched');
-    btn.classList.add('matched');
-    matchMatchedCount += 1;
-    playSound('correct');
-    document.getElementById('match-game-status').textContent = `Tuyệt vời! Đã ghép đúng ${matchMatchedCount}/${matchTotal} cặp:`;
-
-    if (matchMatchedCount === matchTotal) {
-      addReward(30, 20, 1);
-      appState.gardenWater += 1;
-      saveState();
-      renderGarden();
-      showXpToast('+30 XP & +1 Bình nước Khu vườn! 🧩');
-    }
-  } else {
-    first.classList.remove('selected');
-    first.classList.add('wrong-flash');
-    btn.classList.add('wrong-flash');
-    playSound('wrong');
-    setTimeout(() => {
-      first.classList.remove('wrong-flash');
-      btn.classList.remove('wrong-flash');
-    }, 450);
-  }
+  renderWordFlip(Practice.pool(), () => {
+    addReward(30, 20, 1);
+    appState.gardenWater += 1;
+    saveState();
+    renderGarden();
+    showXpToast('+30 XP & +1 Bình nước Khu vườn! 🧩');
+  }, playSound);
 }
 
 // =============================================
