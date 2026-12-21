@@ -11,8 +11,8 @@ const Buddy = (() => {
   ];
   const themes=['🌿','☁️','🌙','🌴','🍁','⛄','🌸','🌷','🐠'];
   let mode,profile,chat,key;
-  let useAI=false;
   const local=typeof BuddyLocal==='function' ? BuddyLocal : null;
+  let useAI=!!local;
   const storage=()=>screen.hasAttribute('data-tab-history')?sessionStorage:localStorage;
   const avatar=()=>sprite(mode[1]);
   function save() {
@@ -82,7 +82,10 @@ const Buddy = (() => {
     ['Work Projects',['look for','equipment','Our team needs to set up a workshop. What should we find first?',
       'Ask another team to lend you what you need.']]
   ]);
+  // Every role except Mentor is open conversation: pick a topic, then talk about anything.
+  const isFree=()=>mode[0]!=='Mentor';
   function begin(topic) {
+    if(isFree()) return beginFree(topic);
     const pool=Practice.pool();
     let words=pool.slice(0,2).map(w=>w.word);
     if(words.length<2) {
@@ -113,6 +116,55 @@ const Buddy = (() => {
     add(opening+'\nTry using: '+words.join(' · '));
     render();
   }
+  function beginFree(topic) {
+    const greeting={
+      Friend:'Hey! 👋 What do you like most about ',
+      Work:'Good morning! 👋 How is it going with ',
+      Classmate:'Hey! 🎓 What do you think about '
+    };
+    const opening=topic==='Free Chat'?'Hey! What’s on your mind today?':(greeting[mode[0]]||'Hi! Let’s talk about ')+topic+'?';
+    chat={topic,words:[],turn:0,messages:[],free:true};
+    profile.chats.unshift(chat);
+    add(opening);
+    render();
+  }
+  // Natural fallback when no AI is reachable: short, friendly, and never a lesson.
+  const fallbackReplies=['Oh, really? Tell me more!','That sounds fun! What happened next?','Haha, nice! Why do you like it?','I see! And how did you feel about that?','Cool! What would you like to do next?'];
+  async function freeRespond(text) {
+    add(text,true);
+    render();
+    const pending=chat;
+    const form=find('form');
+    if(useAI && local) {
+      form.innerHTML='<p role="status">'+escape(profile.name)+' is typing…</p>';
+      find('.more').disabled=true;
+      const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),30000);
+      const cancel=()=>controller.abort();
+      screen.addEventListener('close',cancel,{once:true});
+      find('.back').onclick=()=>{cancel();topics();};
+      try {
+        const response=await local(mode[0],pending,controller.signal,true);
+        if(pending!==chat || !screen.open) return;
+        if(typeof response!=='string'||!response.trim()) throw Error();
+        add(response.trim());
+        render();
+        return;
+      } catch {
+        if(controller.signal.aborted && pending!==chat) return;
+        if(pending!==chat || !screen.open) return;
+        add('Sorry, my brain froze for a second! 😅 Can you say that again?');
+        render();
+        return;
+      } finally {clearTimeout(timer);screen.removeEventListener('close',cancel);}
+    }
+    if(!chat.noticed) {
+      chat.noticed=true;
+      add('(Free chat works best with the AI on. Using simple replies for now.)');
+    }
+    add(fallbackReplies[chat.turn++%fallbackReplies.length]);
+    render();
+  }
   function add(text,mine=false) {
     chat.messages.push({text,mine,time:new Date().toTimeString().slice(0,5)});
     save();
@@ -127,6 +179,7 @@ const Buddy = (() => {
     return chat.retry || retry[mode[0]];
   }
   async function respond(text) {
+    if(chat.free) return freeRespond(text);
     const correction=BuddyFeedback.languageTip(text) ||
       (chat.turn<2 ? BuddyFeedback.practiceTip(text,chat.words) : '');
     add(text,true);
@@ -176,8 +229,8 @@ const Buddy = (() => {
   }
   function render() {
     view('chat theme'+Number(profile.theme),`
-      <div class="chatbar">${back}${avatar()}<div><strong>${escape(profile.name)} 💕</strong><br>${mode[0]} · ${useAI?"Local AI":"Scripted demo"}</div><button class="more" aria-label="Chat settings">•••</button></div>
-      <div class="subject">${escape(chat.topic)} · ${escape(chat.words.join(' / '))}</div>
+      <div class="chatbar">${back}${avatar()}<div><strong>${escape(profile.name)} 💕</strong><br>${mode[0]} · ${chat.free?(useAI&&local?'Free chat · AI':'Free chat'):(useAI?'Local AI':'Scripted demo')}</div><button class="more" aria-label="Chat settings">•••</button></div>
+      <div class="subject">${escape(chat.topic)}${chat.words.length?' · '+escape(chat.words.join(' / ')):''}</div>
       <div class="messages">${chat.messages.map(m=>`<div class="${m.mine?'mine':'theirs'}">${m.mine?'':avatar()}<div>${escape(m.text)}<small>${escape(m.time)} ${m.mine?'✓✓':''}</small></div></div>`).join('')}</div>
       <form><button type="button" class="plus" aria-label="Stickers">＋</button><input autocomplete="off" spellcheck="false" maxlength="500" placeholder="Type a message" aria-label="Message" required><button aria-label="Send">➤</button></form>`,topics);
     const log=find('.messages');

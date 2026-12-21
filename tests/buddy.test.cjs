@@ -97,3 +97,23 @@ test('continued local conversation uses at most six recent messages',async()=>{
     });
   assert.deepEqual(result,{text});
 });
+
+test('free chat lets every role except Mentor talk openly with recent history',async()=>{
+  const messages=Array.from({length:16},(_,i)=>({mine:i%2===1,text:'msg '+i}));
+  let seen;
+  const request=async(url,options)=>{
+    seen=JSON.parse(options.body);
+    return {ok:true,json:async()=>({message:{content:' Haha me too! What toppings do you like? '}})};
+  };
+  for(const role of ['Friend','Classmate','Work']) {
+    const result=await coach({role,free:true,topic:'Food & Drinks',words:[],messages},request);
+    assert.deepEqual(result,{text:'Haha me too! What toppings do you like?'});
+    assert.match(seen.messages[0].content,/Food & Drinks/);
+    assert.match(seen.messages[0].content,/Never correct/);
+    assert.equal(seen.messages.length,13);
+    assert.equal(seen.messages.at(-1).content,'msg 15');
+  }
+  await assert.rejects(coach({role:'Mentor',free:true,topic:'x',words:[],messages},request),/Invalid chat/);
+  await assert.rejects(coach({role:'Friend',free:true,topic:'x',words:[],messages:messages.slice(0,1)},request),/Invalid chat/);
+  await assert.rejects(coach({role:'Friend',free:true,topic:'x',words:[],messages},async()=>({ok:true,json:async()=>({message:{content:' '}})})),/unavailable/);
+});

@@ -16,7 +16,30 @@ function practiceQuestion(text,answer) {
   const original=new Set(answer.toLowerCase().match(time));
   return (text.toLowerCase().match(time)||[]).every(t=>original.has(t));
 }
-async function coach({role,topic,words,messages},request=fetch) {
+const personas={
+  Friend:'You are ChyChy, the learner’s close friend, texting in casual English. React to what they say, share a little opinion or a small made-up story about yourself, and often (not always) ask one friendly question back.',
+  Classmate:'You are ChyChy, the learner’s classmate chatting after class. Talk naturally about school and life, share your own view, and sometimes ask a question back.',
+  Work:'You are ChyChy, a friendly colleague having a relaxed chat. Be natural and polite, share your own view, and sometimes ask a question back.'
+};
+// Open conversation (every role except Mentor): talk freely about the topic and anything the learner brings up.
+async function freeChat({role,topic,messages},request=fetch) {
+  const system=personas[role]+' The starting topic is “'+topic+'”, but follow wherever the learner goes. Use simple, natural English like real text messages, 1 to 3 short sentences. '+
+    'Never correct, grade or teach unless asked. Do not give instructions or ask the learner to use certain words. Stay school-safe and non-romantic, refuse unsafe topics kindly, and never ask for private details. Reply with the message only.';
+  const reply=await request('http://127.0.0.1:11434/api/chat',{
+    method:'POST',redirect:'error',signal:AbortSignal.timeout(60000),
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'qwen3.5:2b',stream:false,think:false,options:{num_predict:120,num_ctx:2048,temperature:0.8},
+      messages:[{role:'system',content:system},...messages.slice(-12).map(m=>({role:m.mine?'user':'assistant',content:m.text}))]})
+  });
+  const text=(await reply.json()).message?.content?.trim();
+  if(!reply.ok||!text) throw Error('Local model unavailable');
+  return {text};
+}
+async function coach({role,topic,words,messages,free},request=fetch) {
+  if(free) {
+    if(!personas[role] || !messages.at(-1)?.mine) throw Error('Invalid chat');
+    return freeChat({role,topic,messages},request);
+  }
   if(!['Friend','Classmate','Mentor','Work'].includes(role) || !messages.at(-1)?.mine) throw Error('Invalid chat');
   const practice=messages.filter(m=>m.mine).length<=2;
   const system='You are ChyChy, a friendly English conversation partner. Role: '+role+
