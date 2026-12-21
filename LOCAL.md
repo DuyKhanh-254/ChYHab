@@ -31,3 +31,16 @@ Mỗi unit có một nhóm từ chọn lọc. Ba unit ban đầu có nguồn tro
 - 8-10 [Unit 10](https://loigiaihay.com/tieng-anh-8-unit-10-tu-vung-a142715.html)
 - 8-11 [Unit 11](https://vietjack.com/tieng-anh-8-moi/tu-vung-unit-11-lop-8.jsp)
 - 8-12 [Unit 12](https://vietjack.com/tieng-anh-8-moi/tu-vung-unit-12-lop-8.jsp)
+
+## Meteor 1v1 qua Internet
+
+Chỉ mở cổng riêng của Meteor qua HTTPS. Không chuyển tiếp cổng 8769, Ollama hoặc thư mục dự án. Máy chủ giữ trạng thái phòng trong RAM, dùng chung một tiến trình cho hai người. Máy chủ và đường hầm cần chạy suốt lúc chơi.
+
+1. Mở cửa sổ lệnh trong repo. Dùng Cloudflare Quick Tunnel đã cài bằng lệnh `cloudflared tunnel --url http://127.0.0.1:8771`. Sao chép địa chỉ HTTPS vừa nhận, bỏ dấu / cuối.
+2. Trong cửa sổ PowerShell khác, đặt `$env:METEOR_ORIGIN='https://TEN-MOI.trycloudflare.com'` bằng địa chỉ đó và chạy `node online.cjs`. Mở đường dẫn riêng có #key in ra trên máy. Mỗi lần khởi động lại có khóa mới.
+3. Mỗi bên chọn phạm vi học. Mặc định là Global Success lớp 8 Unit 1 trộn lớp 7. Chọn Play 1v1 → Create room → Copy invite link. Gửi riêng link vừa sao chép cho đối thủ. Người nhận chọn Join room trên trang mời. Nếu chỉ chia sẻ link không có mã phòng, người nhận bấm Play 1v1 rồi nhập mã 6 số.
+4. Khi kết thúc, chọn New room để tạo phòng mới. Dùng Ctrl+C tại cả hai cửa sổ để ngừng chia sẻ. Đường dẫn cũ sẽ hết hiệu lực.
+
+Giữ riêng toàn bộ link. Người giữ khóa có thể tạo và vào phòng trên cùng máy chủ. Chỉ dùng dữ liệu luyện tập, không nhập thông tin cá nhân. Danh sách ID từ, đáp án, mã phiên và điểm đi qua Cloudflare tới máy chủ. Không có tài khoản, ví, hội thoại hoặc lưu lịch sử trận trên máy chủ. Máy chủ chấm đáp án và không trả đáp án trước lượt trả lời. Đây là chế độ luyện tập, người chơi vẫn có thể tra từ từ kho công khai. Khi mất kết nối ngắn ứng dụng thử gửi lại với cùng mã lượt để tránh tính điểm hai lần. Nếu đóng hoặc tải lại trang giữa trận, hãy tạo phòng mới.
+
+Tài liệu [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/).

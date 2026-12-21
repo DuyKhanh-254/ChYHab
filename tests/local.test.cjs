@@ -21,7 +21,9 @@ test('duel rejects empty intersections, stale answers, third player and wrong to
   assert.throws(()=>duel({...join,ids:['school']}));
   assert.throws(()=>duel({...a,action:'start',token:'other'}));
   const {deck}=duel({...b,action:'start'});
-  assert.deepEqual(deck.map(q=>q.entry.id),['school']);
+  assert.equal(deck.length,1);
+  assert.equal(deck[0].prompt,'s_____');
+  assert.equal(deck[0].answer,undefined);
   assert.deepEqual(deck,duel({...a,action:'start'}).deck);
   const attempt={...a,action:'answer',index:0,answer:'chool'};
   assert.equal(duel(attempt).score,1);
