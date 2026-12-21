@@ -2,9 +2,16 @@
 
 Chạy `node local.cjs` với Node 22 trở lên rồi mở http://localhost:8769/?games=1. Bản tĩnh vẫn dùng được Single, hội thoại mẫu và Word Flip.
 
-- Để đấu trên cùng máy, mở hai cửa sổ (dùng cửa sổ riêng tư cho hồ sơ khác). Chọn bộ từ ở cả hai, mở Meteor Blast → 1v1. Một người tạo phòng và người kia nhập mã. Hai bên dùng cùng đề từ phần giao nhau của hai bộ. Tối đa 20 câu, 3 tim mỗi người, điểm bằng nhau là hòa. Rời trận sẽ hủy phòng. Phòng chỉ lưu tạm trong RAM. Dùng cho luyện tập, chưa có chống gian lận hay đấu qua Internet.
-- ChyBuddy mặc định dùng kịch bản. Chế độ AI tùy chọn cần Ollama và qwen3.5:2b đã có sẵn trên máy. Chỉ gửi chủ đề, vai, hai từ và tối đa sáu tin gần nhất đến mô hình trên 127.0.0.1. Không tự tải mô hình. Khi mô hình lỗi sẽ chuyển về kịch bản. Có thể có phản hồi sai. Lịch sử nằm trong trình duyệt theo vai, có thể xóa từng cuộc trò chuyện. Không dùng hồ sơ trình duyệt chung cho dữ liệu riêng tư.
+- Để đấu trên cùng máy, mở hai cửa sổ (dùng cửa sổ riêng tư cho hồ sơ khác). Chọn bộ từ ở cả hai, mở Meteor Blast → 1v1. Một người tạo phòng và người kia nhập mã. Hai bên dùng cùng đề từ phần giao nhau của hai bộ. Tối đa 20 câu, 3 tim mỗi người, điểm bằng nhau là hòa. Rời trận sẽ hủy phòng. Phòng cục bộ chỉ lưu tạm trong RAM. Để chơi từ hai máy qua Internet, xem mục Meteor 1v1 thường trực bên dưới.
+- ChyBuddy mặc định dùng kịch bản. Chế độ AI tùy chọn cần Ollama và qwen3.5:2b đã có sẵn trên máy. Chỉ gửi chủ đề, vai, hai từ và tối đa sáu tin gần nhất đến mô hình trên 127.0.0.1. Không tự tải mô hình. Nếu phản hồi lỗi, rỗng hoặc quá 20 giây, giao diện sẽ báo và chuyển về kịch bản. Có thể chọn lại Local AI ở màn chủ đề khi mô hình đã sẵn sàng.
+- ChyBuddy kiểm tra trước một số mẫu lỗi phổ biến và nhắc từ còn thiếu ở lượt đầu và lượt thử lại. Việc nhận ra từ trong câu chưa xác nhận người học dùng đúng nghĩa. Cả quy tắc và mô hình đều có thể bỏ sót hoặc góp ý sai. Lịch sử nằm trong trình duyệt theo vai, có thể xóa từng cuộc trò chuyện. Không dùng hồ sơ trình duyệt chung cho dữ liệu riêng tư.
 - Xu chỉ để minh họa. Không triển khai máy chủ thử nghiệm này ra Internet.
+
+## Chơi thử Word Flip
+
+Mở [Word Flip](https://chyhab-word-flip.nvuacademy.workers.dev/) để ghép bốn cặp Anh–Việt. Bộ mặc định là Global Success lớp 8 Unit 1 trộn lớp 7. Có thể chọn bộ khác rồi chơi lại. Bản thử dùng chung mã ghép cặp với ứng dụng và chạy độc lập với tài khoản, ví, phòng đấu và máy chủ hội thoại.
+
+Để kiểm tra bản tĩnh, chạy `node cloud/word-flip/build.cjs` từ thư mục repo và dùng máy chủ HTTP cục bộ chỉ phục vụ thư mục `cloud/word-flip/.site`.
 
 ## Đối chiếu từ vựng Global Success
 

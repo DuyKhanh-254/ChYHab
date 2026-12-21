@@ -87,18 +87,9 @@ const Buddy = (() => {
     };
     return retry[mode[0]];
   }
-  function languageTip(text) {
-    if(/\bi am agree\b/i.test(text)) return 'Say “I agree” instead of “I am agree”.';
-    if(/\b(he|she|it) don['’]t\b/i.test(text)) return 'Use “doesn’t” with he, she or it.';
-    const past={give:'gave',go:'went',eat:'ate',see:'saw',buy:'bought',make:'made',take:'took'};
-    const match=text.toLowerCase().match(/\b(?:i|we|they|he|she|my friend) (give|go|eat|see|buy|make|take)\b/);
-    if(match && /\b(yesterday|last (week|month|night|year))\b/i.test(text) && !/\b(if|usually|every|always)\b/i.test(text)) {
-      return 'For a finished action in the past, try “'+past[match[1]]+'” instead of “'+match[1]+'”.';
-    }
-    return '';
-  }
   async function respond(text) {
-    const correction=languageTip(text);
+    const correction=BuddyFeedback.languageTip(text) ||
+      (chat.turn<2 ? BuddyFeedback.practiceTip(text,chat.words) : '');
     add(text,true);
     if(useAI && local && !correction) {
       const pending=chat;
@@ -107,6 +98,8 @@ const Buddy = (() => {
       form.innerHTML='<p role="status">ChyChy is typing…</p>';
       find('.more').disabled=true;
       const controller=new AbortController();
+      let timedOut=false;
+      const timer=setTimeout(()=>{timedOut=true;controller.abort();},20000);
       const cancel=()=>controller.abort();
       screen.addEventListener('close',cancel,{once:true});
       find('.back').onclick=()=>{cancel();topics();};
@@ -118,19 +111,18 @@ const Buddy = (() => {
         if(!reply.ok) throw Error();
         const {text:response}=await reply.json();
         if(pending!==chat || !screen.open || !form.isConnected) return;
+        if(typeof response!=='string'||!response.trim()) throw Error();
         chat.turn++;
         add(response+(chat.turn===1?'\nTry again · '+retryPrompt():''));
         render();
         return;
       } catch {
-        if(controller.signal.aborted || !screen.open || !form.isConnected) return;
+        if((controller.signal.aborted && !timedOut) || pending!==chat || !screen.open || !form.isConnected) return;
         useAI=false;
         add('Local AI unavailable. Switching to the scripted demo.');
-      } finally {screen.removeEventListener('close',cancel);}
+      } finally {clearTimeout(timer);screen.removeEventListener('close',cancel);}
     }
-    const answer=' '+text.toLowerCase().replace(/[^a-z-]+/g,' ')+' ';
-    const missing=chat.words.filter(w=>!answer.includes(' '+w.toLowerCase()+' '));
-    const tip=correction || (missing.length?'Try adding “'+missing[0]+'”.':'You used both expressions!');
+    const tip=correction || 'You used both expressions!';
     if(chat.turn===0) add(tip+'\nTry again · '+retryPrompt());
     else if(chat.turn===1) add(tip+'\nWhat example would you give for '+chat.topic+'?');
     else if(correction) add(correction);
