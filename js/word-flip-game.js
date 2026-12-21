@@ -17,6 +17,7 @@ const WordFlip = (() => {
     <defs><g id="wf-person${+multi}" stroke="white" stroke-width="3" fill="currentColor"><circle cx="38" cy="27" r="14"/><path d="M14 60 C14 34 62 34 62 60 Q62 65 56 65 H20 Q14 65 14 60"/></g></defs>
     ${multi?'<use href="#wf-person1" transform="translate(-5 12) scale(.73)"/><use href="#wf-person1" transform="translate(28 12) scale(.73)"/>':''}
     <use href="#wf-person${+multi}"/><text font-size="23" fill="#ffba09" stroke="white" stroke-width="1" x="46" y="21">${multi?'♛':'★'}</text></svg>`;
+  const bank = window.ChyWallet;
   const online = 'https://chyhab-word-flip.nvuacademy.workers.dev/';
   const local = ['localhost','127.0.0.1'].includes(location.hostname);
   let settings, room, tick, game, catalog;
@@ -40,7 +41,7 @@ const WordFlip = (() => {
     if (find('.wf-pop')) return find('.wf-pop').close();
     if (find('.wf-home')) return settings.exit ? settings.exit() : exit();
     if (game && !find('.wf-result')) {
-      pop('Leave game?', `<p>${room?'Both players will leave this room.':'Your current run will end.'}</p>
+      pop('Leave game?', `<p>${room&&!game.solo?'Both players will leave this room.':'Your current run will end.'}</p>
         <button class="wf-pill wf-leave">Leave</button>`, 'Keep playing');
       find('.wf-leave').onclick = home;
     } else home();
@@ -82,7 +83,7 @@ const WordFlip = (() => {
     pop('How to play', `<p>Memorize the cards, then match each English word to its Vietnamese meaning. A miss flips both cards back.</p>
       <p>Round ${spec.round} · ${spec.pairs} pairs · ${spec.preview}s preview · ${spec.seconds}s to play · +${spec.bonus}s per pair.</p>
       <p>Tap a card or use arrow keys and Enter. Clear all pairs to play the next round. In 1v1 the first timeout loses. Two equal timeouts are a draw.</p>
-      <p>Coin previews never change your wallet.${game ? ' The clock keeps running.' : ''}</p>`);
+      <p>${bank?.active?'Complete a full Single board to earn coins. Short boards are practice only. In 1v1 only the final result counts.':'Coin previews never change your wallet.'}${game ? ' The clock keeps running.' : ''}</p>`);
   }
   function options() {
     pop('Settings', `<p>${setName()}</p>${game || room ? '<p>Return home to change words. The clock keeps running.</p>' :
@@ -114,6 +115,7 @@ const WordFlip = (() => {
     find('.wf-quick').onclick = () => { exit(); settings.quick(); };
   }
   function start(config) {
+    if (bank?.trial && !bank.active) return bank.require(()=>start(config));
     settings = config;
     if (!Practice.ready(() => start(config))) return;
     stop();
@@ -124,6 +126,8 @@ const WordFlip = (() => {
   }
   function single(round) {
     stop();
+    if (bank?.trial && !bank.active) return bank.require(()=>single(round));
+    if (bank?.active) return connect('create', undefined, true);
     catalog = new Map(Practice.pool().map(w => [w.id,w]));
     const board = FlipRules.create([...catalog.keys()], round, Date.now());
     paint({board, me:FlipRules.player(board)});
@@ -131,16 +135,16 @@ const WordFlip = (() => {
 
   function lobby(message = '', invite = '') {
     stop();
-    const available = local || location.origin + '/' === online;
+    const available = bank?.active || local || location.origin + '/' === online;
     frame('wf-room', `${art('wf-gardener')}<section class="wf-panel">
       <h2>Word Flip · 1v1</h2>
       <p>${setName()}</p>
-      ${available ? `<p>${local?'Use two tabs on this computer.':'Invite a friend with a private room link.'} Only shared words are used.</p>
-        <p class="wf-detail">Joining shares word IDs and moves with the room server. No account needed.</p>
+      ${available ? `<p>${bank?.active?'Each player needs a separate wallet.':local?'Use two tabs on this computer.':'Invite a friend with a private room link.'} Only shared words are used.</p>
+        <p class="wf-detail">Joining shares word IDs and moves with the room server.${bank?.active?'':' No account needed.'}</p>
         <button class="wf-pill wf-create">Create room</button>
         <form><input aria-label="Room code" autocomplete="off" placeholder="Room code" maxlength="14" required>
         <button class="wf-pill wf-green">Join</button></form>` : ''}
-      ${location.origin + '/' !== online?`<a href="${online}" target="_blank" rel="noopener noreferrer">Play online on two devices ↗</a>`:''}
+      ${!bank?.active && location.origin + '/' !== online?`<a href="${online}" target="_blank" rel="noopener noreferrer">Play online on two devices ↗</a>`:''}
       <p role="alert"></p></section>`);
     find('[role=alert]').textContent = message;
     if (!available) return;
@@ -157,9 +161,9 @@ const WordFlip = (() => {
   function waiting(code) {
     if (find('.wf-code')) return;
     frame('wf-room', `${art('wf-gardener')}<section class="wf-panel">
-      <h2>Waiting for a player…</h2><p>${local?'Open this game in another tab and enter the code.':'Send your friend the link or this room code.'}</p>
+      <h2>Waiting for a player…</h2><p>${local&&!bank?.active?'Open this game in another tab and enter the code.':'Send your friend the link or this room code.'}</p>
       <b class="wf-code"></b>
-      ${local?'':'<button class="wf-pill wf-copy">Copy invitation</button>'}
+      ${local&&!bank?.active?'':'<button class="wf-pill wf-copy">Copy invitation</button>'}
       <p>The preview starts when both players join.</p>
       <button class="wf-pill wf-cancel">Cancel</button></section>`);
     find('.wf-code').textContent = code;
@@ -167,16 +171,21 @@ const WordFlip = (() => {
     const copy = find('.wf-copy');
     if (copy) copy.onclick = async () => {
       try {
-        await navigator.clipboard.writeText(online + '#room=' + code);
+        await navigator.clipboard.writeText((bank?.active?location.origin+'/':online) + '#room=' + code);
         copy.textContent = 'Copied!';
       } catch { copy.textContent = 'Share the code above'; }
     };
   }
-  function connect(action, code) {
+  function connect(action, code, solo = false) {
+    if (bank?.trial && !bank.active) return bank.require(()=>start(settings));
     catalog = new Map(Practice.pool().map(w => [w.id,w]));
     frame('wf-room', `${art('wf-gardener')}<section class="wf-panel"><h2>Connecting…</h2></section>`);
     room = FlipOnline.open(action, code, [...catalog.keys()], sync,
-      text => find('.wf-network').textContent = text, lobby);
+      text => find('.wf-network').textContent = text, message => {
+        if (!solo) return lobby(message);
+        home();
+        pop('Game unavailable', '<p>'+message+'</p>');
+      }, solo);
   }
   function sync(state, code, request) {
     find('.wf-network').textContent = '';
@@ -283,7 +292,7 @@ const WordFlip = (() => {
     const seconds = Math.max(0, Math.ceil((me.end - Math.max(board.start, time)) / 1000));
     const hint = find('.wf-hint');
     const count = me.matched.length / 2;
-    let message = `${count} / ${spec.pairs} pairs${room?' · Opponent ' + rival.pairs + ' / ' + spec.pairs:''}`;
+    let message = `${count} / ${spec.pairs} pairs${rival?' · Opponent ' + rival.pairs + ' / ' + spec.pairs:''}`;
     if (phase === 'ready') message = 'Get ready…';
     if (phase === 'preview') message = 'Memorize · ' + Math.ceil((board.start - time) / 1000) + 's';
     if (phase === 'timeout' && room && !result) message = 'Checking the result…';
@@ -292,12 +301,15 @@ const WordFlip = (() => {
     meter.querySelector('time').textContent = seconds + 's';
     meter.querySelector('b').style.transform = `scaleX(${Math.min(1, seconds / spec.seconds)})`;
     meter.classList.toggle('wf-low', seconds <= 6);
-    if (phase === 'complete' && room && rival.pairs < spec.pairs && !result) {
+    if (phase === 'complete' && rival && rival.pairs < spec.pairs && !result) {
       find('.wf-note').textContent = 'All matched! Waiting for your opponent…';
     } else if (result || phase === 'complete' || (!room && phase === 'timeout')) {
       clearInterval(tick);
       if (!find('.wf-result')) finish(result || phase);
-      if (me.ready) {
+      if (game.ended) {
+        find('.wf-next')?.remove();
+        room?.close(false);
+      } else if (me.ready) {
         const next = find('.wf-next');
         next.disabled = true;
         next.textContent = 'Waiting for opponent…';
@@ -343,11 +355,11 @@ const WordFlip = (() => {
   function finish(reason) {
     const round = game.board.spec.round;
     const done = reason === 'complete';
-    const duelEnd = room && !done;
+    const duelEnd = room && !game.solo && !done;
     const lost = reason === 'loss' || reason === 'timeout';
     const rewards = GameRewards.wordFlip(round);
     const signed = GameRewards.signed;
-    const value = reason === 'win' ? rewards.win : reason === 'loss' ? rewards.loss : 0;
+    const value = game.receipt?.delta ?? (reason === 'win' ? rewards.win : reason === 'loss' ? rewards.loss : 0);
     const title = {win:'You Win!', loss:'You Lose!', draw:'Draw!', timeout:'Game Over!',
       complete:`Round ${round}<br>Completed!`}[reason];
     const overlay = document.createElement('section');
@@ -363,13 +375,14 @@ const WordFlip = (() => {
     overlay.innerHTML = `<div class="wf-finish">
       ${duelEnd?duel:art(lost?'wf-sad':'wf-gardener')}
       <h2>${title}</h2>
-      ${duelEnd?`<div class="wf-prize"><b>${lost?'Penalty':value?'Reward':'Draw'}</b><i>✪</i> ${signed(value)}</div>`:''}
+      ${duelEnd?`<div class="wf-prize"><b>${lost?'Penalty':reason==='win'?'Reward':'Draw'}</b><i>✪</i> ${signed(value)}</div>`:''}
       <div class="wf-actions">
         ${done?'':'<button class="wf-pill wf-return" aria-label="Home">⌂</button>'}
         <button class="wf-pill wf-next ${done?'':'wf-green'}" aria-label="${done?'Next round':duelEnd?'Rematch':'Retry'}">
           ${done?`Next: Round ${round + 1} »`:duelEnd?'↻ Rematch':'↻'}</button>
       </div>
-      <p class="wf-tally">${duelEnd?'':room?'Match still in progress<br>':preview+'<br>'}Coin preview · Wallet unchanged</p>
+      <p class="wf-tally">${game.receipt?bank.receipt(game.receipt):bank?.active&&room?'Match still in progress':
+        (duelEnd?'':room?'Match still in progress<br>':preview+'<br>')+'Coin preview · Wallet unchanged'}</p>
       ${game.me.matched.length < game.board.deck.length?'<button class="wf-review">Review words</button>':''}
       </div>`;
     find('.wf-pop')?.close();

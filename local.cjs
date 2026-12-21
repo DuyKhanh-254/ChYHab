@@ -1,9 +1,11 @@
 'use strict';
-// Local practice server. No persistent accounts, wallet or chat logs.
+// Loopback only. Account data is in private SQLite, never in the static asset tree.
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const {duel,vocab}=require('./duel.cjs');
+const {duel,vocab,shop}=require('./duel.cjs');
+const bank=require('./wallet/service.cjs');
+let wallet;
 const {gameCatalog}=require('./js/game-pool.js');
 const flipRoom=require('./flip-room.cjs').local(new Set(gameCatalog(vocab).map(w=>w.id)));
 function practiceQuestion(text,answer) {
@@ -34,7 +36,7 @@ async function coach({role,topic,words,messages},request=fetch) {
   if(practice && !practiceQuestion(text,messages.at(-1).text)) return {skipped:true};
   return {text};
 }
-const port=8769;
+const port=Number(process.env.CHYHAB_PORT||8769);
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2'};
 if(require.main===module) http.createServer(async(req,res)=>{
   const host=req.headers.host;
@@ -48,7 +50,14 @@ if(require.main===module) http.createServer(async(req,res)=>{
       if(req.headers.origin!=='http://'+host || req.headers['content-type']!=='application/json') return send(403,{});
       let raw='';
       req.setEncoding('utf8');
-      for await(const part of req) {raw+=part;if(raw.length>32768) return send(413,{});}
+      for await(const part of req) {raw+=part;if(raw.length>bank.limitBytes) return send(413,{});}
+      if(url.pathname.startsWith('/api/')) {
+        wallet??=bank.service(require('./wallet/node-store.cjs').openStore(process.env.CHYHAB_DB),vocab,shop);
+        const input=new Request(url,{method:'POST',headers:req.headers,body:raw});
+        const reply=await bank.handle(input,wallet.execute);
+        res.writeHead(reply.status,Object.fromEntries(reply.headers));
+        return res.end(await reply.text());
+      }
       const body=JSON.parse(raw);
       if(url.pathname==='/word-room') {
         const {status,data}=flipRoom(body);

@@ -29,7 +29,7 @@ const Buddy = (() => {
       modes.map(([name,id,icon,desc],i)=>`<button class="role" ${i===1?'disabled':''}>${sprite(id)}<span><strong>${icon} ${name.toUpperCase()}</strong>${desc}</span>❯</button>`).join(''),start);
     screen.querySelectorAll('.role').forEach((button,i)=>button.onclick=()=>{
       mode=modes[i];
-      key='chybuddy.v1.'+mode[0];
+      key='chybuddy.v1.'+mode[0]+(window.ChyWallet?.id?'.'+ChyWallet.id:'');
       profile={name:'ChyChy',theme:[0,1,7,2,0][i],chats:[]};
       try {
         const stored=JSON.parse(storage().getItem(key));
@@ -99,7 +99,7 @@ const Buddy = (() => {
     let opening=topic==='Free Chat'?'What’s on your mind today?':greeting[mode[0]]+topic+'?';
     const scene=situations.get(topic);
     const previous=profile.chats.find(c=>c.topic===topic);
-    const reviewed=pool.slice(0,2).some(w=>appState.srsDue.includes(w.id));
+    const reviewed=pool.slice(0,2).some(w=>Practice.reviewing(w.id));
     const guided=scene && mode[4].split('|').includes(topic) && !reviewed && !previous?.retry &&
       pool.some(w=>w.grade===8 && w.unit===1 && w.word===scene[0]) &&
       pool.some(w=>w.grade===7 && w.word===scene[1]);

@@ -6,6 +6,7 @@ const {makeGame,validRequestId}=require('./match.cjs');
 const data={};
 require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname,'js/data.js'),'utf8'),{window:data});
 const vocab=data.CHYHAB_VOCAB.map(({id,word,meaning,level})=>({id,word,meaning,level}));
+const shop=data.CHYHAB_SHOP_ITEMS.map(({id,category,name,price,img,emoji})=>({id,category,name,price,img,emoji}));
 const game=makeGame(vocab);
 const rooms=new Map();
 function duel(body,now=Date.now()) {
@@ -30,4 +31,4 @@ function duel(body,now=Date.now()) {
 setInterval(()=>{
   for(const [code,r] of rooms) if(r.players.every(p=>Date.now()-p.seen>120000)) rooms.delete(code);
 },30000).unref();
-module.exports={duel,vocab};
+module.exports={duel,vocab,shop};

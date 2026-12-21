@@ -2,26 +2,35 @@
 
 // Each tab has its own seat. A shared URL contains the room code only.
 const FlipOnline = (() => {
-  const storageKey = 'chyhab.word-flip.room';
-  function save(auth) {
+  const bank = window.ChyWallet;
+  const storageKey = id => 'chyhab.word-flip.room' + (id ? '.' + id : '');
+  function save(auth, owner) {
     try {
-      if (auth) sessionStorage.setItem(storageKey, JSON.stringify({...auth, at:Date.now()}));
-      else sessionStorage.removeItem(storageKey);
+      if (auth) sessionStorage.setItem(storageKey(auth.owner), JSON.stringify({...auth, at:Date.now()}));
+      else sessionStorage.removeItem(storageKey(owner));
     } catch { /* Reconnection without a reload still works. */ }
   }
   function saved() {
     try {
-      const auth = JSON.parse(sessionStorage.getItem(storageKey));
-      if (auth && Date.now() - auth.at < 1800000 && /^[A-F0-9]{12}$/.test(auth.code) &&
-          /^[0-9a-f-]{36}$/.test(auth.token)) return {code:auth.code, token:auth.token};
+      const auth = JSON.parse(sessionStorage.getItem(storageKey(bank?.id)));
+      if (auth && auth.owner === bank?.id && Date.now() - auth.at < 1800000 && /^[A-F0-9]{12}$/.test(auth.code) &&
+          /^[0-9a-f-]{36}$/.test(auth.token)) return {code:auth.code, token:auth.token, owner:auth.owner, solo:!!auth.solo};
     } catch { /* Tab storage is optional. */ }
   }
-  function open(action, code, ids, render, notice, error) {
-    const auth = action === 'status' ? saved() : {
+  function open(action, code, ids, render, notice, error, solo = false) {
+    const auth = action === 'status' ? saved() : bank?.active ? {owner:bank.id, solo, code} : {
       code:code || crypto.randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase(),
       token:crypto.randomUUID()
     };
     const queue = [];
+    function submit(payload) {
+      if (auth.owner) return bank.play(auth.owner, auth.solo?'flip-solo':'flip',
+        {...payload, code:auth.code, token:auth.token});
+      return fetch('/word-room', {...options(payload), signal:AbortSignal.timeout(6000)}).then(async response => {
+        if (!response.ok) throw Object.assign(Error('Unavailable'), {status:response.status});
+        return response.json();
+      });
+    }
     let closed = false, busy = false, timer, offset = 0, failures = 0;
     function options(payload) {
       return {method:'POST', headers:{'Content-Type':'application/json'},
@@ -31,8 +40,9 @@ const FlipOnline = (() => {
       if (closed) return;
       closed = true;
       clearTimeout(timer);
-      save(null);
-      if (leave) fetch('/word-room', {...options({action:'leave'}), keepalive:true}).catch(() => {});
+      save(null, auth.owner);
+      if (leave && auth.owner && auth.token) submit({action:'leave'}).catch(() => {});
+      if (leave && !auth.owner) fetch('/word-room', {...options({action:'leave'}), keepalive:true}).catch(() => {});
     }
     function send(payload) {
       if (closed) return;
@@ -48,16 +58,11 @@ const FlipOnline = (() => {
       let data;
       try {
         const start = Date.now();
-        const response = await fetch('/word-room', {...options(payload), signal:AbortSignal.timeout(6000)});
-        if (closed) return;
-        if (!response.ok && response.status < 500 && response.status !== 429) {
-          close(false);
-          error(({409:'This room is full.', 422:'No shared words. Choose a matching word set.'})[response.status] ||
-            'Room unavailable. Check the code or start a new game.');
-          return;
+        data = await submit(payload);
+        if (auth.owner) {
+          auth.code = data.code;
+          auth.token = data.token;
         }
-        if (!response.ok) throw Error('Unavailable');
-        data = await response.json();
         if (closed) return;
         offset = data.now - (start + Date.now()) / 2;
         failures = 0;
@@ -68,18 +73,30 @@ const FlipOnline = (() => {
         }
         if (data.waiting) delay = 1300;
         if (data.result && !data.me.ready) delay = 2400;
+        if (auth.solo) delay = Math.max(250, data.me.end - data.now + 50);
         save(auth);
-      } catch {
+      } catch (failure) {
         if (closed) return;
+        if (failure.status < 500 && failure.status !== 429) {
+          close(false);
+          error(failure.message === 'Use two different accounts' ? 'Use two different accounts to play 1v1.' :
+            ({401:'Sign in to your wallet again.',409:'This room is full or your account changed.',
+              422:'No shared words. Choose a matching word set.'})[failure.status] ||
+            'Room unavailable. Check the code or start a new game.');
+          return;
+        }
         if (payload.action !== 'status') queue.unshift(payload);
         delay = Math.min(8000, 750 * 2 ** Math.min(4, failures++));
         notice('Reconnecting… The room clock is still running.');
       }
       if (data) render(data, auth.code, payload);
       busy = false;
-      if (!closed) timer = setTimeout(run, queue.length && data ? 0 : delay);
+      if (!closed && !(auth.solo && data && !queue.length &&
+          (data.result || data.me.matched.length === data.board.deck.length))) {
+        timer = setTimeout(run, queue.length && data ? 0 : delay);
+      }
     }
-    send({action, ...(action === 'status' ? {} : {ids})});
+    send({action, ...(action === 'status' ? {} : {ids, ...(auth.owner?{joinId:crypto.randomUUID()}:{})})});
     return {send, close, now:() => Date.now() + offset};
   }
   return {open, saved};

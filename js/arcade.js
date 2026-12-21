@@ -25,19 +25,57 @@ const Arcade = (() => {
       <strong class="banner">${duel?'1v1 · Vocabulary Game':mode?'Vocabulary Game':'Choose Game Mode'}</strong>
       <div class="pilot">${face('peek')}</div>
       ${mode?`<button class="launch"><i aria-hidden="true">▶</i> Start</button>
-        ${count<20?'<p class="short-deck">Only '+count+' words available. Short round.</p>':''}
+        ${count<20?'<p class="short-deck">Only '+count+' words available. Short round.'+(owner()?' No coins.':'')+'</p>':''}
         <div class="ship">${sprite(0)}</div>`:`
       <div class="modes">
         <button><span>${sprite(3)}${sprite(2)}</span><b>Single</b></button>
         <button><span>${sprite(3)}<i aria-hidden="true">VS</i>${sprite(4)}${sprite(2)}${sprite(2)}</span><b>1v1</b></button>
       </div>`}`,mode?()=>menu():null);
-    if(mode) find('.launch').onclick = ()=>duel?lobby():play();
+    if(mode) find('.launch').onclick = ()=>duel?lobby():single();
     else {
       find('.modes button').onclick=()=>menu('single');
       find('.modes button:last-child').onclick=()=>menu('duel');
     }
   }
   let current,access,guestRoom;
+  const bank=window.ChyWallet;
+  const owner=()=>!access&&bank?.id;
+  const walletKey=id=>'chyhab.meteor.account.'+id;
+  function enter(invite) {
+    const id=owner();
+    if(bank?.trial&&!id) return bank.require(()=>enter(invite));
+    if(id) {
+      let saved;
+      try { saved=JSON.parse(sessionStorage.getItem(walletKey(id))); } catch { /* optional */ }
+      if(saved?.auth && Date.now()-saved.at<30*60000 && (!invite||invite===saved.auth.code)) {
+        const session=current={...saved,owner:id,failures:0};
+        loading();
+        return poll(session);
+      }
+      if(invite) return lobby('',invite);
+    }
+    menu();
+  }
+  function loading() {
+    view('space final',back+logo+'<div class="champ">'+sprite(0)+'</div><div class="board"><p role="status">Connecting…</p></div>',()=>{leave();home();});
+  }
+  async function single() {
+    const id=owner();
+    if(bank?.trial&&!id) return bank.require(single);
+    if(!id) return play();
+    const session=current={owner:id,solo:true,host:true,failures:0};
+    loading();
+    const data={ids:Practice.pool().map(w=>w.id),joinId:crypto.randomUUID()};
+    try {
+      session.auth=await request(session,'create',data);
+      if(current!==session) return;
+      saveRoom(session);
+      poll(session);
+    } catch {
+      if(current===session) interrupted(session);
+    }
+  }
+
   const savedKey='chyhab.meteor.room';
   function savedRoom(room,guest=false) {
     try {
@@ -46,7 +84,15 @@ const Arcade = (() => {
         /^[0-9]{6}$/.test(saved.auth.code) && saved.auth.token) return saved;
     } catch { /* The browser may block tab storage. */ }
   }
-  function saveRoom(session) {
+  function saveRoom(session,previous) {
+    const id=session?.owner||previous?.owner;
+    if(id) {
+      try {
+        if(!session) sessionStorage.removeItem(walletKey(id));
+        else sessionStorage.setItem(walletKey(id),JSON.stringify({auth:session.auth,host:session.host,solo:session.solo,at:Date.now()}));
+      } catch { /* optional */ }
+      return;
+    }
     if(!access) return;
     try {
       if(!session) sessionStorage.removeItem(savedKey);
@@ -67,6 +113,7 @@ const Arcade = (() => {
     }
   }
   function home() {
+    leave();
     if(access) screen.close();
     else menu();
   }
@@ -74,7 +121,7 @@ const Arcade = (() => {
     clearTimeout(session.timer);
     if(current===session) {
       current=null;
-      saveRoom(null);
+      saveRoom(null,session);
       if(access) document.querySelector('#enter').textContent=guestRoom?'Join room '+guestRoom:'Play 1v1';
     }
   }
@@ -86,6 +133,11 @@ const Arcade = (() => {
   screen.addEventListener('close',leave);
   async function request(session,action,extra={}) {
     const {code,token}=session.auth||{};
+    if(session.owner) {
+      const data=await bank.play(session.owner,session.solo?'meteor-solo':'meteor',
+        {code,token,action,round:session.round,...extra});
+      return action==='create'||action==='join'?{code:data.code,token:data.token}:data;
+    }
     const response=await fetch('/duel',{method:'POST',redirect:'error',headers:{'Content-Type':'application/json',...(access?{Authorization:'Bearer '+access}:{})},
       body:JSON.stringify({code,token,action,round:session.round,...extra}),
       signal:AbortSignal.timeout(action==='create'||action==='join'?12000:7000)});
@@ -105,27 +157,29 @@ const Arcade = (() => {
       }
     }
   }
-  function lobby(message='') {
+  function lobby(message='',invite='') {
     leave();
+    const id=owner();
+    if(bank?.trial&&!id) return bank.require(()=>lobby(message,invite));
     view('space final',back+logo+`
-      <div class="champ">${sprite(3)}</div><h1>${access?'Online':'Local'} 1v1</h1>
+      <div class="champ">${sprite(3)}</div><h1>${access||id?'Online':'Local'} 1v1</h1>
       <div class="board">
-        <p>${guestRoom?'Room '+guestRoom:access?'Invite a friend on another device.':'Play in two tabs on this computer.'} Only shared words count.</p>
+        <p>${guestRoom?'Room '+guestRoom:id?'Each player needs a separate wallet.':access?'Invite a friend on another device.':'Play in two tabs on this computer.'} Only shared words count.</p>
         <button class="again" ${guestRoom?'hidden':''}>Create room</button>
         <form class="spell"><input aria-label="Room code" inputmode="numeric" required pattern="[0-9]{6}" placeholder="6-digit code" ${guestRoom?'readonly':''}><button>Join</button></form>
         <div role="status"></div>
       </div>`,()=>{leave();home();});
-    if(guestRoom) find('input').value=guestRoom;
-    find('[role=status]').textContent=message||(access?'Create a room or enter a code.':'Use the local Node server.');
+    if(guestRoom||invite) find('input').value=guestRoom||invite;
+    find('[role=status]').textContent=message||(access||id?'Create a room or enter a code.':'Use the local Node server.');
     find('.again').onclick=()=>connect('create');
     find('form').onsubmit=e=>{e.preventDefault();connect('join',find('input').value);};
     async function connect(action,code) {
       if(current) return;
-      if(!access && !['http://localhost:8769','http://127.0.0.1:8769'].includes(location.origin)) {
+      if(!access && !id && !(location.protocol==='http:'&&['localhost','127.0.0.1'].includes(location.hostname))) {
         find('[role=status]').textContent='Local 1v1 requires node local.cjs on localhost:8769.';
         return;
       }
-      const session=current={failures:0,host:action==='create'};
+      const session=current={failures:0,host:action==='create',owner:id};
       find('[role=status]').textContent='Connecting…';
       const data={ids:Practice.pool().map(w=>w.id),code,joinId:crypto.randomUUID()};
       try {
@@ -146,6 +200,9 @@ const Arcade = (() => {
         current=null;
         find('[role=status]').textContent=error.message==='No shared words'?'No shared words. Go back and choose a matching set.':
           error.status===429?'Too many requests. Try again in a minute.':
+          error.message==='Use two different accounts'?'Use two different accounts to play 1v1.':
+          error.status===401?'Sign in to your wallet again.':
+          error.status===409?'This room is full or your account changed.':
           error.status===403?'This invitation is invalid or has expired.':
           error.status===400?'Room unavailable. Check the code or ask for a new invite.':'Connection failed. Try again.';
       }
@@ -155,9 +212,9 @@ const Arcade = (() => {
     const board=find('.board');
     board.innerHTML='<p>Room code</p><strong class="code"></strong><p role="status">Waiting for your opponent…</p>';
     find('.code').textContent=session.auth.code;
-    if(access && session.host) {
+    if((access||session.owner) && session.host) {
       const {invite,code}=session.auth;
-      const link=location.origin+'/#'+(invite?'guest='+invite:'key='+access)+'&room='+code;
+      const link=session.owner?location.origin+'/#meteor='+code:location.origin+'/#'+(invite?'guest='+invite:'key='+access)+'&room='+code;
       board.insertAdjacentHTML('beforeend','<input readonly aria-label="Private invite link" class="invite"><button class="copy">Copy invite link</button><p>Share privately. Keep this page open.</p>');
       const input=find('.invite');
       input.value=link;
@@ -172,12 +229,17 @@ const Arcade = (() => {
   function showScore(session,state) {
     if(state.index<session.index) return;
     session.index=state.index;
-    session.score='You '+state.score+' · Opponent '+state.rival;
+    session.score=session.solo?'Single · ★ '+state.score:'You '+state.score+' · Opponent '+state.rival;
     const live=find('.live');
     if(live) live.textContent=session.score;
   }
   function interrupted(session) {
     stop(session);
+    if(session.solo) {
+      view('space final',back+logo+'<div class="champ">'+sprite(0)+'</div><div class="board"><p>Could not resume this game. Check your wallet and connection.</p><button class="again">Back to menu</button></div>',home);
+      find('.again').onclick=home;
+      return;
+    }
     lobby(guestRoom?'Match interrupted. Ask for a new invitation.':'Match interrupted. Create a new room.');
   }
   async function poll(session) {
@@ -214,7 +276,7 @@ const Arcade = (() => {
       if(state.finished && session.ready) {
         if(!session.result) {
           session.result=true;
-          result(state.score>state.rival,session.missed,state.score,state.total,state.rival);
+          result(session.solo?session.missed.length<3:state.score>state.rival,session.missed,state.score,state.total,state.rival,state.receipt);
         }
         const again=find('.rematch');
         if(!again || state.ended) {
@@ -227,7 +289,7 @@ const Arcade = (() => {
       }
     } catch(error) {
       if(current!==session) return;
-      if(error.status===400||error.status===403 || ++session.failures>16) {
+      if([400,401,403,404,409,410].includes(error.status)|| ++session.failures>16) {
         if(session.result) {
           find('.rematch')?.remove();
           stop(session);
@@ -238,17 +300,17 @@ const Arcade = (() => {
       const status=find('.live')||find('[role=status]');
       if(status) status.textContent='Reconnecting…';
     } finally {
-      if(current===session) {
+      if(current===session && (!session.solo||!session.started)) {
         const delay=session.failures?Math.min(10000,1000*session.failures):session.started?1500:session.round?100:2000;
         session.timer=setTimeout(()=>poll(session),delay);
       }
     }
   }
-  function result(win,misses,score,total,rival=null) {
+  function result(win,misses,score,total,rival=null,receipt) {
     const multi=rival!==null;
     const draw=rival===score;
     const title=draw?'Draw!':multi?(win?'You Win!':'You Lose!'):(win?'Victory!':'Game Over!');
-    const coins=GameRewards.meteor(multi,draw?'draw':win?'win':'loss');
+    const coins=receipt?.delta??GameRewards.meteor(multi,draw?'draw':win?'win':'loss');
     const avatar=(name,id,points,leader)=>`<div>${leader?'<i class="crown" aria-label="Winner">♛</i>':''}
       ${sprite(id)}<b>${name}</b><strong><span>★</span> ${points}</strong></div>`;
     view('space final summary'+(multi?' multiplayer':''),logo+`
@@ -260,14 +322,14 @@ const Arcade = (() => {
         <div class="points">Score<strong>${score}/${total}</strong></div>
         <p class="stats"><span>✅ ${score}</span><span>❌ ${misses.length}</span><span>🎯 ${Math.round(score/total*100)}%</span></p>`}
         <div class="reward"><b>🎁 ${draw?'Draw':win?'Reward':'Penalty'}</b><strong>${GameRewards.signed(coins)} coins</strong></div>
-        <small>Preview only · No coins changed</small>
+        <small>${receipt?(receipt.practice?'Short round · Practice only':'Wallet balance · '+receipt.balance+(receipt.delta!==receipt.nominal?' · No debt':'')):'Preview only · No coins changed'}</small>
         ${misses.length?'<details><summary>Review words</summary>'+misses.map(w=>escape(w.word)+' · '+escape(w.meaning)).join('<br>')+'</details>':''}
       </div>
       <button class="home" aria-label="Home">⌂</button>
       ${multi&&current?.round?'<button class="rematch">Rematch</button>':''}
       ${multi&&guestRoom?'':'<button class="again">'+(multi?'New room':'↻ Play again')+'</button>'}`);
     find('.home').onclick=home;
-    if(find('.again')) find('.again').onclick=multi?()=>lobby():()=>play();
+    if(find('.again')) find('.again').onclick=multi?()=>lobby():single;
     const rematch=find('.rematch');
     if(rematch) rematch.onclick=async ()=>{
       const session=current;
@@ -294,7 +356,7 @@ const Arcade = (() => {
       view('space playing',`
         <div class="hud"><button class="back" aria-label="Exit round">ChYHab🌱</button>
         <b>🚀 ${index+1}/${deck.length}</b><b class="life">${hearts()}</b></div>
-        ${session?'<div class="live">1v1</div>':''}${preview}<div class="target">
+        ${session?'<div class="live">'+(session.solo?'Single':'1v1')+'</div>':''}${preview}<div class="target">
           <div class="rock">
           ${sprite(2)}
           <div class="prompt">${gap?'<small>'+q.entry.meaning+'</small>':''}${q.prompt}</div>
@@ -333,6 +395,7 @@ const Arcade = (() => {
             const state=await submit(session,index,text??q.options[i]);
             if(current!==session) return;
             if(state.closed) return interrupted(session);
+            session.receipt=state.receipt;
             correct=state.feedback.correct;
             q.answer=state.feedback.answer;
             q.entry=state.feedback;
@@ -343,6 +406,7 @@ const Arcade = (() => {
               // Recover the authoritative question index even if the response was lost.
               session.started=false;
               find('.notice').textContent='Reconnecting…';
+              if(session.solo) session.timer=setTimeout(()=>poll(session),900);
             }
             return;
           } finally {session.sending=false;}
@@ -369,6 +433,10 @@ const Arcade = (() => {
         next.onclick=()=>{
           if(!done) return question();
           if(!session) return result(missed.length<3,missed,index-missed.length,deck.length);
+          if(session.solo) {
+            stop(session);
+            return result(missed.length<3,missed,index-missed.length,deck.length,null,session.receipt);
+          }
           session.ready=true;
           session.missed=missed;
           next.disabled=true;
@@ -379,5 +447,5 @@ const Arcade = (() => {
     }
     question();
   }
-  return {online,savedRoom,menu,view,find,sprite,back,logo,escape,screen};
+  return {online,savedRoom,menu,enter,view,find,sprite,back,logo,escape,screen};
 })();

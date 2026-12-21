@@ -1,6 +1,6 @@
 'use strict';
 
-// A result preview is data only. Neither game can credit or debit a wallet.
+// Guest previews and the server use the same schedule. Only the server posts transactions.
 const GameRewards = (() => {
   const rounds = [5, 6, 8, 10, 12, 14, 16, 18, 20];
 

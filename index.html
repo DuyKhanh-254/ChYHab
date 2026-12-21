@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="css/arcade.css">
   <link rel="stylesheet" href="css/meteor.css">
   <link rel="stylesheet" href="css/word-flip.css">
+  <link rel="stylesheet" href="css/wallet.css">
   <link rel="stylesheet" href="css/buddy.css">
 </head>
 <body>
@@ -277,17 +278,9 @@
               <img src="assets/mascots/chy_waving.png" alt="ChY" />
             </div>
             <h2>Chào mừng bạn trở lại!</h2>
-            <div class="form-group">
-              <input type="text" placeholder="Email hoặc tên đăng nhập" class="inp" value="huonggiang@student.edu.vn" />
-            </div>
-            <div class="form-group">
-              <input type="password" placeholder="Mật khẩu" class="inp" value="••••••••" />
-            </div>
-            <button class="btn-primary btn-block" onclick="showScreen('screen-home')">Đăng nhập</button>
-            <div class="login-divider"><span>hoặc tiếp tục với</span></div>
-            <button class="btn-social" onclick="showScreen('screen-home')"><span>🌐</span> Tài khoản Google Sinh viên</button>
-            <button class="btn-social" onclick="showScreen('screen-home')"><span>🎓</span> Cổng thông tin trường Đại học</button>
-            <p class="login-footer">Chưa có tài khoản? <a href="#" onclick="event.preventDefault(); showScreen('screen-onboard-1')">Đăng ký miễn phí</a></p>
+            <p>Ví thử ẩn danh chỉ dùng mã ghép máy hoặc mã khôi phục. Không nhập thông tin trường học.</p>
+            <button class="btn-primary btn-block" onclick="ChyWallet.open(null, () => showScreen('screen-games'))">Mở ví xu thử</button>
+            <button class="btn-social" onclick="showScreen('screen-home')">Tiếp tục với dữ liệu mẫu</button>
           </div>
         </article>
 
@@ -2382,7 +2375,7 @@
           <div class="app-layout">
             <header class="screen-header">
               <h2>🌱 Khu vườn &amp; Trò chơi</h2>
-              <div class="shop-coins"><span class="live-coins-display">🪙 2,400</span></div>
+              <button class="shop-coins cw-open" aria-label="Mở ví xu" onclick="ChyWallet.open()"><span class="live-coins-display">🪙 Ví xu</span></button>
             </header>
             <div class="screen-scroll">
               <!-- LIVING MASCOT GARDEN -->
@@ -2402,8 +2395,10 @@
                 </div>
               </div>
 
-              <p class="study-subtitle">Ôn tập từ vựng &amp; ngữ pháp qua trò chơi phản xạ nhanh:</p>
+              <button class="cw-open wallet-entry" onclick="ChyWallet.open()">Tạo hoặc ghép ví xu thử</button>
+              <p class="study-subtitle">Chọn bộ từ chung cho ba trò chơi</p>
               <button class="btn-secondary btn-block" id="practice-set" onclick="Practice.configure()">Chọn bộ từ ôn tập</button>
+              <button class="cw-open wallet-entry-study" onclick="Practice.study()">Ôn thẻ trong bộ từ này</button>
               <div class="games-grid">
                 <button class="game-card" onclick="Practice.meteor()">
                   <span class="game-img">☄️</span><strong>Meteor Blast</strong><span>Single · 1v1 local</span>
@@ -2476,9 +2471,10 @@
           <div class="app-layout">
             <header class="screen-header">
               <h2>🛍️ Cửa hàng</h2>
-              <div class="shop-coins"><span class="live-coins-display">🪙 2,400 xu</span></div>
+              <button class="shop-coins cw-open" aria-label="Mở ví xu" onclick="ChyWallet.open()"><span class="live-coins-display">🪙 Ví xu</span></button>
             </header>
             <div class="screen-scroll">
+              <button class="cw-open wallet-entry" onclick="ChyWallet.open()">Tạo hoặc ghép ví xu thử</button>
               <div class="shop-tabs">
                 <button class="shop-tab active" onclick="filterShopCategory('all', this)">Tất cả</button>
                 <button class="shop-tab" onclick="filterShopCategory('mascot', this)">Linh vật</button>
@@ -2965,6 +2961,7 @@
   <script src="js/word-flip.js"></script>
   <dialog id="word-flip" aria-label="Word Flip" lang="en"></dialog>
   <script src="js/game-rewards.js"></script>
+  <script src="js/wallet.js"></script>
   <script src="js/flip-rules.js"></script>
   <script src="js/flip-online.js"></script>
   <script src="js/word-flip-game.js"></script>

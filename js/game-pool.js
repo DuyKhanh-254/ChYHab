@@ -1,12 +1,13 @@
 'use strict';
 
 // Keep meanings scoped to their source unit, even when spellings overlap.
+// IDs include the original position. Append within a unit to preserve saved progress.
 // https://loigiaihay.com/tieng-anh-7-unit-1-tu-vung-a109314.html
 // https://loigiaihay.com/tieng-anh-8-unit-1-tu-vung-a141875.html
 // https://loigiaihay.com/tieng-anh-8-unit-2-tu-vung-a141876.html
 const gameUnits = [
-  [7, 1, 'amazing=tuyệt vời|cardboard=bìa cứng|creativity=óc sáng tạo|horse-riding=cưỡi ngựa|common=phổ biến|make models=làm mô hình|collecting coins=sưu tầm tiền xu|gardening=làm vườn|do yoga=tập yoga|do judo=tập judo'],
-  [8, 1, 'look for=tìm kiếm|knitting kit=bộ dụng cụ đan|be keen on=rất thích|build dollhouses=làm nhà búp bê|make paper flowers=làm hoa giấy|leisure time=thời gian rảnh|hang out=đi chơi cùng bạn|go cycling=đi xe đạp|comedy=phim hài|bracelet=vòng tay'],
+  [7, 1, 'amazing=tuyệt vời|cardboard=bìa cứng|creativity=óc sáng tạo|horse-riding=cưỡi ngựa|common=phổ biến|make models=làm mô hình|collecting coins=sưu tầm tiền xu|gardening=làm vườn|do yoga=tập yoga|do judo=tập judo|hobby=sở thích|glue=keo dán|insect=côn trùng|jogging=chạy bộ thư giãn|decorate=trang trí|unusual=khác thường|collect=sưu tầm|patient=kiên nhẫn|benefit=lợi ích|responsibility=trách nhiệm'],
+  [8, 1, 'look for=tìm kiếm|knitting kit=bộ dụng cụ đan|be keen on=rất thích|build dollhouses=làm nhà búp bê|make paper flowers=làm hoa giấy|leisure time=thời gian rảnh|hang out=đi chơi cùng bạn|go cycling=đi xe đạp|comedy=phim hài|bracelet=vòng tay|puzzle=trò giải đố|message=nhắn tin|balance=khả năng giữ thăng bằng|outdoors=ở ngoài trời|origami=nghệ thuật gấp giấy|snowboarding=trượt ván trên tuyết|detest=rất ghét|prefer=thích hơn|wool=sợi len|concentration=sự tập trung'],
   [8, 2, 'cattle=gia súc|crop=vụ mùa|cultivate=trồng trọt|feed=cho ăn|harvest=thu hoạch|herd=chăn dắt|hospitable=hiếu khách|orchard=vườn cây ăn quả|paddy field=ruộng lúa|plough=cày đất|picturesque=đẹp như tranh|unload=dỡ hàng|vast=rộng lớn'],
   // Selected entries per unit. See LOCAL.md for source links.
   [7,2,'exercise=tập thể dục|lunchbox=hộp cơm trưa|suncream=kem chống nắng|quiet=yên tĩnh|outdoor activity=hoạt động ngoài trời'],
@@ -39,7 +40,16 @@ function gameCatalog(bank) {
   }));
   const extra = [
     ['A1','friend','người bạn'], ['A1','school','trường học'], ['A1','music','âm nhạc'],
-    ['A2','advice','lời khuyên'], ['A2','project','dự án'], ['A2','teamwork','làm việc nhóm']
+    ['A2','advice','lời khuyên'], ['A2','project','dự án'], ['A2','teamwork','làm việc nhóm'],
+    // See the CEFR source in LOCAL.md. Only checked or studied entries enter the pool.
+    ['A1','teacher','giáo viên'], ['A1','classroom','phòng học'], ['A1','chair','ghế tựa'],
+    ['A1','desk','bàn học'], ['A1','homework','bài tập về nhà'], ['A1','library','thư viện'],
+    ['A1','lesson','bài học'], ['A1','message','tin nhắn'], ['A1','lunch','bữa trưa'],
+    ['A1','garden','khu vườn'], ['A1','weather','thời tiết'], ['A1','rain','mưa'],
+    ['A1','family','gia đình'], ['A1','train','tàu hỏa'], ['A1','ticket','vé'], ['A1','street','đường phố'],
+    ['A2','adventure','chuyến phiêu lưu'], ['A2','arrange','sắp xếp'], ['A2','audience','khán giả'],
+    ['A2','bridge','cây cầu'], ['A2','camping','việc cắm trại'], ['A2','choice','sự lựa chọn'],
+    ['A2','competition','cuộc thi'], ['A2','invite','mời']
   ].map(([level,word,meaning]) => ({level,word,meaning,id:word}));
   return [...bank, ...extra, ...school];
 }
@@ -49,14 +59,15 @@ function gamePool(catalog, profile, due=[], learned=[]) {
   const rank = gameLevels.indexOf(profile?.level);
   const eligible = catalog.filter(w => {
     if (profile?.track === 'gs') {
-      return Number.isInteger(profile.grade) && Number.isInteger(profile.unit) &&
-        profile.unit > 0 && (w.grade === profile.grade && w.unit <= profile.unit ||
+      return [7,8].includes(profile.grade) && Number.isInteger(profile.unit) &&
+        profile.unit>0 && profile.unit<=12 && (w.grade === profile.grade && w.unit <= profile.unit ||
         profile.lower === true && w.grade < profile.grade);
     }
     const level = gameLevels.indexOf(w.level);
     return profile?.track === 'cefr' && level >= 0 && level <= rank && known.has(w.id);
   });
-  return eligible.sort((a,b) => Number(review.has(b.id))-Number(review.has(a.id)));
+  const priority=id=>review.has(id)?2:known.has(id)?1:0;
+  return eligible.sort((a,b) => priority(b.id)-priority(a.id));
 }
 function shuffled(items) {
   const copy = items.slice();

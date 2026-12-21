@@ -5,11 +5,16 @@ const Practice = (() => {
   const body = dialog.querySelector('section');
   const catalog = gameCatalog(window.CHYHAB_VOCAB);
   const learned = () => Array.isArray(appState.gameLearned) ? appState.gameLearned : [];
+  const marked = () => Array.isArray(appState.gameReview) ? appState.gameReview : [];
+  const reviewing = id => appState.srsDue.includes(id) || marked().includes(id);
   function remember(id) {
     appState.gameLearned = [...new Set([...learned(), id])];
   }
   function pool() {
-    const due = appState.srsDue;
+    const studied=new Set(learned());
+    // Manual review flags never override a removed CEFR word or the course boundary.
+    const due = [...appState.srsDue,...marked().filter(id=>studied.has(id))];
+    const priority = word => due.includes(word.id)?2:studied.has(word.id)?1:0;
     const profile=appState.gameProfile;
     const all=gamePool(shuffled(catalog),profile,due,learned());
     if(profile?.track!=='gs' || !profile.lower) return all;
@@ -18,7 +23,7 @@ const Practice = (() => {
     // Alternate so short games also see both grades.
     return own.flatMap((word,i)=>lower[i]?[word,lower[i]]:[word])
       .concat(lower.slice(own.length))
-      .sort((a,b)=>Number(due.includes(b.id))-Number(due.includes(a.id)));
+      .sort((a,b)=>priority(b)-priority(a));
   }
   function refresh() {
     const p = appState.gameProfile;
@@ -48,10 +53,12 @@ const Practice = (() => {
         </div>
         <div id="cefr">
           <label>Mức hiện tại<select name="level">${options(gameLevels,p.level)}</select></label>
-          <p>Chọn các từ đã học. Từ cần ôn trong lịch SRS được ưu tiên.</p>
+          <p>Chỉ chọn từ đã học. Ưu tiên các từ đến hạn ôn.</p>
+          <div class="pc-list">
           ${catalog.filter(w=>w.level).map(w=>`<label data-level="${w.level}"><input type="checkbox" value="${w.id}" name="known"
             ${learned().includes(w.id)||appState.srsDue.includes(w.id)?'checked':''}
-            ${appState.srsDue.includes(w.id)?'disabled':''}> ${w.word} · ${w.level}</label>`).join('')}
+            ${appState.srsDue.includes(w.id)?'disabled':''}> ${w.word} · ${w.level}</label>`).join('')}</div>
+          <p class="pc-count" aria-live="polite"></p>
         </div>
         <p role="alert"></p><button class="primary">Dùng bộ từ này</button>
       </form>`);
@@ -65,6 +72,8 @@ const Practice = (() => {
       form.querySelectorAll('[data-level]').forEach(el=>{
         el.hidden = gameLevels.indexOf(el.dataset.level)>gameLevels.indexOf(fields.level.value);
       });
+      const count=form.querySelectorAll('[data-level]:not([hidden]) input:checked').length;
+      form.querySelector('.pc-count').textContent=count+' từ đã học'+(count<20?' · Meteor chơi lượt ngắn, không tính xu.':'');
     };
     form.onchange();
     form.onsubmit = event => {
@@ -98,13 +107,50 @@ const Practice = (() => {
     configure(next);
     return false;
   }
+  function study() {
+    if(!ready(study)) return;
+    const words=pool();
+    let i=0;
+    function render() {
+      const word=words[i];
+      const src=word.grade?`Lớp ${word.grade} · Unit ${word.unit}`:'CEFR · '+word.level;
+      display('Ôn bộ từ đang chơi',`<div class="pc-study">
+        <div><span>${src}</span><span>${i+1}/${words.length}</span></div>
+        <button class="pc-flash"><strong lang="en"></strong><span>Chạm để xem nghĩa</span></button>
+        <div class="answers"><button disabled data-keep>Để ôn lại</button><button disabled data-done>Đã nhớ</button></div>
+        <p>Thẻ cần ôn sẽ xuất hiện trước khi chơi. Lịch ôn của ứng dụng được giữ nguyên.</p>
+        <button data-stop>Về trò chơi</button></div>`);
+      const face=body.querySelector('.pc-flash');
+      face.querySelector('strong').textContent=word.word;
+      const keep=body.querySelector('[data-keep]'),done=body.querySelector('[data-done]');
+      face.onclick=()=>{
+        face.querySelector('span').textContent=word.meaning;
+        face.classList.add('pc-shown');
+        keep.disabled=done.disabled=false;
+      };
+      function record(review) {
+        remember(word.id);
+        const list=new Set(marked());
+        if(review) list.add(word.id); else list.delete(word.id);
+        appState.gameReview=[...list];
+        saveState();
+        refresh();
+        if(++i<words.length) render();
+        else dialog.close();
+      }
+      keep.onclick=()=>record(true);
+      done.onclick=()=>record(false);
+      body.querySelector('[data-stop]').onclick=()=>dialog.close();
+    }
+    render();
+  }
   function meteor() {
-    if(ready(meteor)) Arcade.menu();
+    if(ready(meteor)) Arcade.enter();
   }
   function buddy() {
     if(ready(buddy)) Buddy.start();
   }
-  return {pool,ready,configure,refresh,remember,meteor,buddy};
+  return {pool,ready,configure,refresh,remember,reviewing,study,meteor,buddy};
 })();
 
 if(new URLSearchParams(location.search).get('games')==='1') {

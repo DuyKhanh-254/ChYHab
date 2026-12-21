@@ -95,7 +95,8 @@ function saveState() {
 
 function addReward(xpDelta, coinsDelta, minutesDelta = 0) {
   appState.xp += xpDelta;
-  appState.coins += coinsDelta;
+  // Never convert a local/sample reward into an account transaction.
+  if (!window.ChyWallet?.active) appState.coins += coinsDelta;
   if (minutesDelta > 0) {
     appState.dailyMinutes = Math.min(appState.dailyGoal * 3, appState.dailyMinutes + minutesDelta);
   }
@@ -377,9 +378,13 @@ function syncUIWithState() {
   if (pVocab) pVocab.textContent = appState.vocabLearned.toLocaleString('vi-VN');
   if (pDone) pDone.textContent = appState.exercisesDone;
 
-  // Coins across Shop & Garden
+  const wallet = window.ChyWallet;
   document.querySelectorAll('.live-coins-display').forEach(el => {
-    el.textContent = `🪙 ${appState.coins.toLocaleString('vi-VN')} xu`;
+    const coins = wallet?.active ? wallet.balance : appState.coins;
+    el.textContent = '✪ ' + coins.toLocaleString('vi-VN') + (wallet?.active ? ' xu' : ' mẫu');
+  });
+  document.querySelectorAll('.wallet-entry').forEach(el => {
+    el.textContent = wallet?.active ? 'Ví xu · Cửa hàng và lịch sử' : 'Tạo hoặc ghép ví xu thử';
   });
 
   // Study Grammar tile subtitle
@@ -1886,19 +1891,38 @@ const GARDEN_STAGES = [
 ];
 
 function renderGarden() {
-  const stage = GARDEN_STAGES[Math.min(appState.gardenLevel - 1, GARDEN_STAGES.length - 1)];
+  const signed = window.ChyWallet?.active;
+  const garden = signed ? ChyWallet.garden() :
+    {level:appState.gardenLevel, growth:appState.gardenGrowth, water:appState.gardenWater};
+  const stage = GARDEN_STAGES[Math.min(garden.level - 1, GARDEN_STAGES.length - 1)];
+  const title = document.getElementById('garden-stage-title');
+  if (title) title.textContent = signed ? 'Vườn của bạn · 🌸 ' + garden.flowers + ' bông' : 'Khu vườn học tập của Giang';
   const lvlBadge = document.getElementById('garden-level-badge');
   const waterBadge = document.getElementById('garden-water-count');
   const emojiEl = document.getElementById('garden-plant-emoji');
   const barEl = document.getElementById('garden-growth-bar');
 
-  if (lvlBadge) lvlBadge.textContent = `Cấp ${appState.gardenLevel} · ${stage.title}`;
-  if (waterBadge) waterBadge.textContent = `💧 ${appState.gardenWater} bình nước`;
+  if (lvlBadge) lvlBadge.textContent = `Cấp ${garden.level} · ${stage.title}`;
+  if (waterBadge) waterBadge.textContent = `💧 ${garden.water} bình nước`;
   if (emojiEl) emojiEl.textContent = stage.emoji;
-  if (barEl) barEl.style.width = `${appState.gardenGrowth}%`;
+  if (barEl) barEl.style.width = `${garden.growth}%`;
 }
 
-function waterGardenPlant() {
+async function waterGardenPlant() {
+  if (window.ChyWallet?.active) {
+    const button = document.querySelector('.btn-water-plant');
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+      await ChyWallet.water();
+      showXpToast('💧 Đã tưới một bình nước!');
+    } catch (error) {
+      openInAppDialog('💧', 'Tưới cây', ChyWallet.errorText(error));
+    } finally {
+      button.disabled = false;
+    }
+    return;
+  }
   if (appState.gardenLevel >= GARDEN_STAGES.length && appState.gardenGrowth >= 100) {
     showXpToast('🌸 Khu vườn đã đạt cấp tối đa (Cấp 5)!');
     playSound('correct');
@@ -1940,6 +1964,12 @@ function openMatchGameModal() {
 }
 
 function initMatchGame() {
+  if (window.ChyWallet?.active) {
+    return playAccountQuick(Practice.pool(), playSound, () => {
+      addReward(30, 0, 1);
+      showXpToast('+30 XP trên máy 🧩');
+    });
+  }
   renderWordFlip(Practice.pool(), () => {
     addReward(30, 20, 1);
     appState.gardenWater += 1;
@@ -1964,13 +1994,17 @@ function filterShopCategory(cat, btn) {
 
 function renderShopItems(category) {
   const grid = document.getElementById('shop-grid');
-  const items = window.CHYHAB_SHOP_ITEMS || [];
+  const signed = window.ChyWallet?.active;
+  const items = (window.CHYHAB_SHOP_ITEMS || []).filter(item => !signed || ChyWallet.shop.some(x => x.id === item.id));
+  const tab = document.querySelector('.shop-tab[onclick*="streak"]');
+  if (tab) tab.hidden = !!signed;
+  if (signed && category === 'streak') category = 'all';
   if (!grid) return;
 
   const filtered = category === 'all' ? items : items.filter(i => i.category === category);
   grid.innerHTML = filtered.map(item => {
     const isConsumable = item.category === 'item';
-    const isOwned = !isConsumable && appState.ownedShopItems.includes(item.id);
+    const isOwned = !isConsumable && (signed ? ChyWallet.units(item.id)>0 : appState.ownedShopItems.includes(item.id));
     const media = item.img
       ? `<img src="${item.img}" alt="${item.name}" />`
       : `<div class="shop-placeholder">${item.emoji}</div>`;
@@ -1988,6 +2022,10 @@ function renderShopItems(category) {
 }
 
 function buyShopItem(itemId) {
+  if (window.ChyWallet?.active) {
+    if (ChyWallet.units(itemId) && itemId !== 'water_drop') return ChyWallet.open('shop');
+    return ChyWallet.open('buy', itemId);
+  }
   const item = (window.CHYHAB_SHOP_ITEMS || []).find(i => i.id === itemId);
   if (!item) return;
 
@@ -2056,6 +2094,12 @@ function resetDemoState() {
 // =============================================
 // 16. INITIALIZATION
 // =============================================
+window.addEventListener('walletchange', () => {
+  syncUIWithState();
+  renderGarden();
+  renderShopItems(currentShopCategory);
+});
+
 document.addEventListener('DOMContentLoaded', () => {
   if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
 

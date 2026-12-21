@@ -8,13 +8,19 @@ function validRequestId(id) {
 function makeGame(vocab) {
   const catalog=new Map(gameCatalog(vocab).map(w=>[w.id,w]));
   function newPlayer(ids,now) {
-    if(!Array.isArray(ids)||ids.length>512) throw Error('Invalid set');
+    if(!Array.isArray(ids)||ids.length>Math.max(512,catalog.size)) throw Error('Invalid set');
     const words=[...new Set(ids.filter(id=>catalog.has(id)))];
     if(!words.length) throw Error('No words');
     return {token:crypto.randomUUID(),words,seen:now,score:0,misses:[],index:0,done:false};
   }
   function create(ids,now) {
     return {players:[newPlayer(ids,now)],round:1};
+  }
+  function solo(ids,now) {
+    const me=newPlayer(ids,now);
+    const deck=buildRound(me.words.map(id=>catalog.get(id)));
+    delete me.words;
+    return {solo:true,players:[me],round:1,deck};
   }
   function join(room,{ids,joinId},now,idle=60000) {
     if(!room||room.closed||now-room.players[0].seen>idle) throw Error('Room unavailable');
@@ -38,7 +44,7 @@ function makeGame(vocab) {
     const me=room?.players.find(p=>p.token===token);
     if(!me) throw Error('Room unavailable');
     const rival=room.players.find(p=>p!==me);
-    const complete=me.done && rival?.done;
+    const complete=me.done && (room.solo || rival?.done);
     if(action==='leave') {
       if(complete) room.ended=true;
       else room.closed=true;
@@ -49,8 +55,9 @@ function makeGame(vocab) {
       return {closed:true};
     }
     me.seen=now;
-    if(!rival) return {waiting:true};
+    if(!rival && !room.solo) return {waiting:true};
     if(action==='rematch') {
+      if(room.solo) throw Error('Start a new game');
       if(room.ended) return {closed:true};
       if(round===room.round) {
         if(!complete) throw Error('Match in progress');
@@ -83,7 +90,7 @@ function makeGame(vocab) {
       me.index++;
       me.done=me.misses.length===3||me.index===room.deck.length;
     }
-    const state={score:me.score,rival:rival.score,done:me.done,finished:me.done&&rival.done,
+    const state={score:me.score,rival:rival?.score??null,done:me.done,finished:me.done&&!!(room.solo||rival.done),
       round:room.round,index:me.index,total:room.deck.length};
     if(feedback) {
       state.feedback=feedback;
@@ -98,10 +105,10 @@ function makeGame(vocab) {
     if(state.finished) {
       state.ended=!!room.ended;
       state.again=!!me.again;
-      state.rivalAgain=!!rival.again;
+      state.rivalAgain=!!rival?.again;
     }
     return state;
   }
-  return {create,join,act};
+  return {create,join,act,solo};
 }
 module.exports={makeGame,validRequestId};
