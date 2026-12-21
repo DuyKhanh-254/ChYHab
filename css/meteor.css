@@ -222,7 +222,7 @@
 #arcade.typing .field.frozen .ice {opacity:1}
 #arcade.typing .field.frozen .m {filter:saturate(.7) brightness(1.15) hue-rotate(-20deg)}
 #arcade.typing .field.hit {animation:shake .2s 2}
-#arcade.typing .bar {display:flex; align-items:center; gap:2cqw; padding:2cqw 3cqw; background:#1a1352f0; border-top:2px solid #6a45d6; z-index:5}
+#arcade.typing .bar {display:flex; align-items:center; gap:2cqw; padding:2cqw 3cqw max(2cqw,env(safe-area-inset-bottom)); background:#1a1352f0; border-top:2px solid #6a45d6; z-index:5}
 #arcade.typing .bar input {flex:1; background:#fff; color:#3b1a7a; font-size:16px; font-weight:900; padding:6px 14px; box-shadow:inset 0 2px 5px #b9a1e6; text-transform:lowercase}
 #arcade.typing .bar input.bad {outline:3px solid #ff5c7a; background:#fff0f3}
 #arcade.typing .bar button {width:46px; min-width:46px; padding:0; font-size:20px; border-radius:50%}
@@ -231,3 +231,10 @@
 #arcade.typing .bar .freeze:disabled {opacity:.4}
 #arcade.typing .bar .freeze i {position:absolute; right:-4px; top:-4px; min-width:18px; height:18px; border-radius:9px; background:#ff5a8a; color:#fff; font:900 12px/18px Nunito,sans-serif; font-style:normal; padding:0 3px}
 #arcade.typing .bar .say {background:#6b4a06; box-shadow:0 0 0 2px #f4b72c; color:#ffd36a}
+
+/* Phones: fill the whole screen, and shrink the ship when the on-screen keyboard leaves a short field. */
+@media (max-width:520px) {
+  #arcade.typing {width:100vw; max-width:100vw; height:100dvh; max-height:100dvh}
+  #arcade.typing .tg-hud {padding-top:max(2cqw,env(safe-area-inset-top))}
+}
+#arcade.typing .field .ship {width:min(34cqw,150px,calc(var(--fh,600px) * .26))}

@@ -345,7 +345,7 @@ const Arcade = (() => {
     };
   }
   // ===== Typing mode (Single, no wallet): meteors fall, type the English word to blast them =====
-  const typingRules={waves:5,hearts:5,freezeMs:5000,maxFreeze:3,wordsPerGame:20};
+  const typingRules={waves:5,hearts:5,freezeMs:5000,maxFreeze:3,wordsPerGame:30};
   let stopTyping;
   screen.addEventListener('close',()=>stopTyping?.());
   function clozeKeep(word) {
@@ -380,7 +380,7 @@ const Arcade = (() => {
     if(!('speechSynthesis' in window)) sayBtn.hidden=true;
     // The on-screen keyboard shrinks the visual viewport on phones. Keep the typing bar above it.
     const vv=window.visualViewport;
-    const fit=()=>{if(vv){tg.style.height=vv.height+'px';tg.style.transform='translateY('+vv.offsetTop+'px)';}};
+    const fit=()=>{if(vv){tg.style.height=vv.height+'px';tg.style.transform='translateY('+vv.offsetTop+'px)';}requestAnimationFrame(()=>field.style.setProperty('--fh',field.clientHeight+'px'));};
     vv?.addEventListener('resize',fit);vv?.addEventListener('scroll',fit);fit();
     function cleanup() {
       over=true;cancelAnimationFrame(raf);vv?.removeEventListener('resize',fit);vv?.removeEventListener('scroll',fit);
@@ -425,7 +425,7 @@ const Arcade = (() => {
       el.querySelector('small').textContent=entry.meaning;
       field.insertBefore(el,ship);
       // Seconds to reach the ground: longer words and early waves give more time.
-      const dur=Math.max(7,15-wave*1.5+entry.word.length*.28);
+      const dur=Math.max(5.5,11.5-wave*1.2+entry.word.length*.24);
       const m={entry,word:norm(entry.word),el,lane,y:-.25,dur,keep:clozeKeep(entry.word.toLowerCase())};
       meteors.push(m);render(m,false);
     }
@@ -492,7 +492,7 @@ const Arcade = (() => {
       if(!frozen) {
         if(pending.length&&t>=nextSpawn) {
           spawn(pending.shift(),t);
-          nextSpawn=t+Math.max(1800,3600-wave*300);
+          nextSpawn=t+Math.max(1300,2700-wave*280);
         }
         meteors.forEach(m=>m.y+=dt/m.dur);
       }
