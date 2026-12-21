@@ -1,0 +1,90 @@
+/* Meteor Blast (typing mode) trong app chính. Mọi selector nằm dưới #bm để không ảnh hưởng màn khác. */
+#bm {
+  margin:auto; padding:0; border:none; width:min(100vw,450px); max-width:100vw; height:100dvh; max-height:100dvh; container-type:inline-size;
+  color:#381875; font:800 16px/1.25 Nunito,"Segoe UI",sans-serif; text-align:center; overflow:hidden;
+  background:#242279 url(assets/world.png) left center/200% 100% no-repeat; overflow-wrap:anywhere;
+  --glass:linear-gradient(#fff8ec,#ffe6dc); --rim:inset 0 2px 2px white,0 2px 2px #aa4a7e55;
+}
+#bm::backdrop {background:#151137ed}
+#bm .stage {position:relative; height:100%; overflow:hidden; isolation:isolate}
+#bm button,#bm input {font:inherit; color:inherit; min-width:0; min-height:44px; border:none; border-radius:30px; padding:6px 12px; background:#fff3e7; box-shadow:inset 0 2px 4px white,0 3px 6px #84165033}
+#bm button {cursor:pointer; touch-action:manipulation}
+#bm button:active:not(:disabled) {transform:scale(.97)}
+#bm button:focus-visible {outline:3px solid #20ccff}
+#bm .sprite {display:block; aspect-ratio:1; width:100%; background:url(assets/cast.png) 0 0/300% 300%; margin:auto}
+#bm .s2 {background-position:100% 0}
+#bm .face {display:block; width:100%; aspect-ratio:1; background:url(assets/meteor-expressions.png) 0 0/200% 200% no-repeat; mask-image:radial-gradient(#000 60%,transparent 75%)}
+#bm .victor {background-position:100% 0}
+#bm .tears {background-position:0 100%}
+#bm .brand {position:absolute; top:3%; left:50%; translate:-50% 0; color:#e55405; text-shadow:0 1px #ffce84; font-weight:1000; border-radius:50px; background:#fffbf5; box-shadow:0 3px 3px #3b105552; font-size:4.6cqw; padding:1.2cqw 3cqw}
+#bm .close-x {position:absolute; top:2%; left:3%; width:44px; font-size:30px; line-height:1; padding:0; color:#6928c3; background:var(--glass); border-radius:42%; z-index:2}
+#bm h1 {font-size:12.4cqw; letter-spacing:-.65cqw; color:#fff9ed; font-weight:1000; margin:13dvh auto 1cqw; paint-order:stroke fill; -webkit-text-stroke:1.6cqw #af61ed; text-shadow:0 1.1cqw #b65dfa,0 1.8cqw #6920b9,0 2.4cqw 6px #29094d}
+#bm .banner {display:inline-block; font-weight:1000; padding:1.4cqw 6cqw; color:#5c28c0; font-size:5cqw; background:linear-gradient(#fff3dd,#ffdabe); border-radius:32px; box-shadow:var(--rim)}
+#bm .pilot {width:51%; margin:3dvh auto 0}
+#bm .launch {position:relative; width:82%; font-size:13cqw; font-weight:1000; letter-spacing:-.65cqw; min-height:28cqw; border-radius:80px; padding:3.5cqw 4cqw; color:white; border:3px solid white;
+  background:linear-gradient(#ec9dff,#8e34fa 55%,#7023da); text-shadow:0 1cqw #6721a4,0 0 8px #3f0f7c; box-shadow:inset 0 3px 9px #fff9fc,0 0 12px #ff97ff,0 3px 6px #6424a0}
+#bm .launch i {color:#ffdb39; font-size:11cqw; margin-right:3cqw; font-style:normal}
+#bm .hint {display:table; margin:3cqw auto; font-size:14px; border-radius:22px; background:#271477; padding:6px 12px; color:white}
+
+/* ----- Game ----- */
+#bm .tg {position:absolute; left:0; right:0; top:0; height:100%; display:flex; flex-direction:column; overflow:hidden}
+#bm .tg-hud {display:flex; align-items:center; gap:2cqw; padding:max(2cqw,env(safe-area-inset-top)) 3cqw 2cqw; font-size:4cqw; font-weight:950; z-index:3}
+#bm .tg-hud>* {background:#fff0dd; border-radius:40px; padding:1.2cqw 2.6cqw; box-shadow:var(--rim); white-space:nowrap; color:#5c28c0}
+#bm .tg-hud .hearts {margin-right:auto; color:#d5285c; font-family:"Segoe UI Emoji",sans-serif; letter-spacing:-.3cqw}
+#bm .tg-hud .combo:empty {display:none}
+#bm .tg-hud .combo {color:#e0570b}
+#bm .field {position:relative; flex:1; overflow:hidden; touch-action:manipulation}
+#bm .field .ship {position:absolute; z-index:2; bottom:0; left:50%; width:min(34cqw,150px,calc(var(--fh,600px) * .26)); translate:-50% 0; pointer-events:none}
+#bm .m {position:absolute; top:0; width:46cqw; margin-left:-23cqw; text-align:center; will-change:transform; z-index:1}
+#bm .m>.sprite {width:15cqw; margin:0 auto -3cqw; rotate:-14deg; position:relative; z-index:2; filter:drop-shadow(0 0 8px #ffb04a)}
+#bm .tag {position:relative; background:var(--glass); border:3px solid #fff9f7; border-radius:6cqw; padding:2.6cqw 3cqw 2cqw; box-shadow:0 0 12px #ee9bff,0 3px 4px #9c519b; transition:box-shadow .15s}
+#bm .mask {font-weight:1000; font-size:5.4cqw; letter-spacing:.7cqw; line-height:1.1; color:#4c2495; white-space:pre-wrap; overflow-wrap:normal}
+#bm .mask b {font-weight:1000}
+#bm .mask .u {color:#bda4de}
+#bm .mask .h {color:#7b55b8}
+#bm .mask .t {color:#16a34a; text-shadow:0 0 6px #b6ffcf}
+#bm .mask s {text-decoration:none; display:inline-block; width:2cqw}
+#bm .tag small {display:block; margin-top:.6cqw; font-size:3.8cqw; font-weight:900; color:#8a4fc4}
+#bm .m.locked .tag {border-color:#7ef0ff; box-shadow:0 0 18px 4px #26e3ff,0 3px 4px #3a1b80}
+#bm .m.boom>.sprite {background-image:url(assets/meteor-expressions.png); background-size:200% 200%; background-position:100% 100%; animation:bm-burst .55s cubic-bezier(.1,.85,.3,1) both}
+#bm .m.boom .tag {opacity:0; transition:opacity .15s}
+#bm .beam {position:absolute; z-index:1; width:7px; margin-left:-3.5px; transform-origin:bottom center; opacity:0; pointer-events:none; background:linear-gradient(#fff,#6ff6ff); border-radius:4px; box-shadow:0 0 8px 3px #43e4ff,0 0 16px 5px #7aa8ff}
+#bm .beam.go {animation:bm-beam .3s ease-out}
+#bm .pop {position:absolute; z-index:4; translate:-50% 0; font-weight:1000; font-size:5.2cqw; color:#fff7b0; text-shadow:0 2px 4px #5a1d9b,0 0 8px #ffbf3a; animation:bm-pop 1.3s ease-out both; pointer-events:none; white-space:nowrap}
+#bm .pop.miss {background:#271477; color:#fff; font-size:4cqw; border-radius:20px; padding:1.2cqw 3cqw; text-shadow:none}
+#bm .banner-wave {position:absolute; z-index:5; left:0; right:0; top:34%; font-size:13cqw; font-weight:1000; color:#fff; letter-spacing:-.4cqw; opacity:0; pointer-events:none; -webkit-text-stroke:1.5cqw #7a2fd1; paint-order:stroke fill; text-shadow:0 1.2cqw #4d168e,0 0 20px #d18bff}
+#bm .banner-wave.show {animation:bm-banner 1.4s ease-out both}
+#bm .ice {position:absolute; inset:0; z-index:3; pointer-events:none; opacity:0; transition:opacity .25s; background:radial-gradient(ellipse at 50% 55%,transparent 35%,#8be7ff66 100%); box-shadow:inset 0 0 40px #8be7ff}
+#bm .field.frozen .ice {opacity:1}
+#bm .field.frozen .m {filter:saturate(.7) brightness(1.15) hue-rotate(-20deg)}
+#bm .field.hit {animation:bm-shake .2s 2}
+#bm .bar {display:flex; align-items:center; gap:2cqw; padding:2cqw 3cqw max(2cqw,env(safe-area-inset-bottom)); background:#1a1352f0; border-top:2px solid #6a45d6; z-index:5}
+#bm .bar input {flex:1; background:#fff; color:#3b1a7a; font-size:16px; font-weight:900; padding:6px 14px; box-shadow:inset 0 2px 5px #b9a1e6; text-transform:lowercase}
+#bm .bar input.bad {outline:3px solid #ff5c7a; background:#fff0f3}
+#bm .bar button {width:46px; min-width:46px; padding:0; font-size:20px; border-radius:50%}
+#bm .bar .quit {background:#3b2f86; color:#fff; box-shadow:none}
+#bm .bar .freeze {position:relative; background:#12557a; color:#8ff0ff; box-shadow:0 0 0 2px #38c8ff}
+#bm .bar .freeze:disabled {opacity:.4}
+#bm .bar .freeze i {position:absolute; right:-4px; top:-4px; min-width:18px; height:18px; border-radius:9px; background:#ff5a8a; color:#fff; font:900 12px/18px Nunito,sans-serif; font-style:normal; padding:0 3px}
+#bm .bar .say {background:#6b4a06; box-shadow:0 0 0 2px #f4b72c; color:#ffd36a}
+@keyframes bm-burst {from {opacity:0; transform:scale(.25)} to {transform:scale(1.6) translateY(-9%); filter:drop-shadow(0 0 7px #ffd84b)}}
+@keyframes bm-beam {0% {opacity:1} 100% {opacity:0}}
+@keyframes bm-pop {from {opacity:0; transform:translateY(8px)} 15% {opacity:1} to {opacity:0; transform:translateY(-34px)}}
+@keyframes bm-banner {0% {opacity:0; transform:scale(.6)} 20%,70% {opacity:1; transform:scale(1)} 100% {opacity:0; transform:scale(1.15)}}
+@keyframes bm-shake {50% {transform:translateX(8px)}}
+
+/* ----- Result ----- */
+#bm .champ {width:min(47%,24dvh); margin:6dvh auto -8cqw}
+#bm .result h1 {font-size:min(10.1cqw,5.7dvh); line-height:1.05; width:78%; padding:2.6cqw 1cqw; margin:0 auto; border:2px solid #f9d7ff; border-radius:7cqw; background:linear-gradient(165deg,#edc8ff,#a24bed); -webkit-text-stroke:1.2cqw #6f24bd; text-shadow:0 .9cqw #6321c5; position:relative; z-index:1}
+#bm .board {margin:0 auto 3cqw; width:93%; padding:6cqw 3cqw 3cqw; background:linear-gradient(#fff0e2,#ffe1dd); border:3px solid #fff9f7; border-radius:9cqw; box-shadow:0 0 16px #ee9bff,0 3px 4px #9c519b}
+#bm .badge {display:inline-block; font-weight:950; font-size:4.5cqw; padding:1cqw 5cqw; background:linear-gradient(#f9e6ff,#d8b2ff); border-radius:24px; box-shadow:var(--rim)}
+#bm .prize {font-size:min(15cqw,8dvh); line-height:1.1; margin-top:1.6cqw; font-family:"Segoe UI Emoji",sans-serif}
+#bm .points {width:76%; margin:2cqw auto; padding:2cqw; font-size:4.4cqw; font-weight:950; background:var(--glass); border-radius:30px; box-shadow:var(--rim)}
+#bm .points strong {display:block; font-size:9cqw; font-weight:1000}
+#bm .stats {display:flex; align-items:center; background:var(--glass); padding:2cqw 0; font-size:4.2cqw; border-radius:30px; margin:2cqw auto}
+#bm .stats span {flex:1} #bm .stats span+span {border-left:1px solid #e1b3c5}
+#bm details {margin-top:1cqw; text-align:left; padding-inline:4cqw; line-height:1.6; color:#42146c; font-size:14px}
+#bm summary {text-align:center; min-height:44px; line-height:44px; font-weight:900}
+#bm .actions button {margin:1cqw; min-height:46px; padding:2.3cqw 6cqw; font-size:5cqw; font-weight:950; color:#6325b5}
+#bm .actions .again {color:#fff; border:3px solid white; background:linear-gradient(#ec9dff,#8e34fa 55%,#7023da)}
+@media(prefers-reduced-motion:reduce) {#bm * {animation-duration:.01s!important; animation-delay:0s!important}}
