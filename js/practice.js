@@ -10,7 +10,15 @@ const Practice = (() => {
   }
   function pool() {
     const due = appState.srsDue;
-    return gamePool(shuffled(catalog), appState.gameProfile, due, learned());
+    const profile=appState.gameProfile;
+    const all=gamePool(shuffled(catalog),profile,due,learned());
+    if(profile?.track!=='gs' || !profile.lower) return all;
+    const own=all.filter(w=>w.grade===profile.grade);
+    const lower=all.filter(w=>w.grade<profile.grade);
+    // Alternate so short games also see both grades.
+    return own.flatMap((word,i)=>lower[i]?[word,lower[i]]:[word])
+      .concat(lower.slice(own.length))
+      .sort((a,b)=>Number(due.includes(b.id))-Number(due.includes(a.id)));
   }
   function refresh() {
     const p = appState.gameProfile;
@@ -36,7 +44,7 @@ const Practice = (() => {
           <label>Lớp<select name="grade">${options([7,8],p.grade)}</select></label>
           <label>Đã học hết Unit<select name="unit">${options(Array.from({length:12},(_,i)=>i+1),p.unit)}</select></label>
           <label><input type="checkbox" name="lower" ${p.lower?'checked':''}> Trộn từ lớp dưới</label>
-          <p>Kho mẫu có lớp 7 Unit 1 và lớp 8 Unit 1–2. Chỉ dùng các unit đã học.</p>
+          <p>Từ chọn lọc ở 12 unit mỗi lớp 7 và 8. Chỉ dùng các unit đã học.</p>
         </div>
         <div id="cefr">
           <label>Mức hiện tại<select name="level">${options(gameLevels,p.level)}</select></label>
@@ -98,3 +106,10 @@ const Practice = (() => {
   }
   return {pool,ready,configure,refresh,remember,meteor,buddy};
 })();
+
+if(new URLSearchParams(location.search).get('games')==='1') {
+  window.addEventListener('load',()=>{
+    showScreen('screen-games');
+    requestAnimationFrame(()=>document.querySelector('#practice-set').scrollIntoView());
+  });
+}

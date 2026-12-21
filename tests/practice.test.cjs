@@ -8,7 +8,7 @@ test('GS filters senses before sampling or picking distractors',()=>{
   const pool=gamePool(catalog,profile,['gs-8-2-0','gs-7-1-0']);
   assert.equal(pool[0].grade,7);
   assert.ok(pool.some(w=>w.grade===8));
-  assert.ok(pool.every(w=>[7,8].includes(w.grade)&&w.unit===1));
+  assert.ok(pool.every(w=>w.grade===7||w.grade===8&&w.unit===1));
   assert.ok(gamePool(catalog,{...profile,lower:false}).every(w=>w.grade===8));
   assert.ok(gamePool(catalog,{...profile,unit:2}).some(w=>w.unit===2));
   const round=buildRound(pool);

@@ -11,6 +11,8 @@ const Buddy = (() => {
   ];
   const themes=['🌿','☁️','🌙','🌴','🍁','⛄','🌸','🌷','🐠'];
   let mode,profile,chat,key;
+  let useAI=false;
+  const local=['http://127.0.0.1:8769','http://localhost:8769'].includes(location.origin);
   const avatar=()=>sprite(mode[1]);
   function save() {
     try {localStorage.setItem(key,JSON.stringify(profile));}
@@ -22,7 +24,7 @@ const Buddy = (() => {
   }
   function roles() {
     view('garden roles',back+logo+sprite(5)+`<h1>ChyBuddy</h1><strong class="banner">🌼 CHOOSE A MODE 🌼</strong>
-      <p>Pick a role for ChyChy · Scripted demo</p>`+
+      <p>Pick a role for ChyChy · ${useAI?"Local AI":"Scripted demo"}</p>`+
       modes.map(([name,id,icon,desc],i)=>`<button class="role" ${i===1?'disabled':''}>${sprite(id)}<span><strong>${icon} ${name.toUpperCase()}</strong>${desc}</span>❯</button>`).join(''),start);
     screen.querySelectorAll('.role').forEach((button,i)=>button.onclick=()=>{
       mode=modes[i];
@@ -40,14 +42,16 @@ const Buddy = (() => {
     const icons=mode[5].split(' ').concat('💬');
     view('garden topics',back+logo+avatar()+`
       <h1>CHOOSE A TOPIC</h1><p>${mode[0]} · Pick a topic to chat about!</p>
+      ${local?'<label class="ai"><input type="checkbox" '+(useAI?'checked':'')+'> Local AI · Ollama on this computer</label>':''}
       <div class="tiles">${list.map((name,i)=>'<button><b>'+icons[i]+'</b>'+name+'</button>').join('')}</div>
       <form><input autocomplete="off" spellcheck="false" maxlength="70" required placeholder="✏️ TYPE YOUR OWN TOPIC" aria-label="Your topic"><button>➜</button></form>
       ${profile.chats.length?'<button class="history">Archived Chats · '+profile.chats.length+'</button>':''}`,roles);
+    if(local) find('.ai input').onchange=e=>{useAI=e.target.checked;};
     screen.querySelectorAll('.tiles button').forEach((b,i)=>b.onclick=()=>begin(list[i]));
     if(find('.history')) find('.history').onclick=archives;
     find('form').onsubmit=e=>{
       e.preventDefault();
-      const value=find('input').value.trim();
+      const value=find('form input').value.trim();
       if(value) begin(value);
     };
   }
@@ -74,20 +78,62 @@ const Buddy = (() => {
     chat.messages.push({text,mine,time:new Date().toTimeString().slice(0,5)});
     save();
   }
-  function respond(text) {
-    add(text,true);
-    const answer=' '+text.toLowerCase().replace(/[^a-z-]+/g,' ')+' ';
-    const missing=chat.words.filter(w=>!answer.includes(' '+w.toLowerCase()+' '));
-    const tip=/\bi am agree\b/i.test(text)?'Say “I agree” instead of “I am agree”.':
-      missing.length?'Try adding “'+missing[0]+'”.':'You used both expressions!';
+  function retryPrompt() {
     const retry={
       Friend:'Invite a new friend to join you this weekend.',
       Work:'Now give your manager a one-sentence update.',
       Classmate:'Now pitch your idea to a classmate who missed today’s lesson.',
       Mentor:'Try “I think … because …” to explain your reason to a new listener.'
     };
-    if(chat.turn===0) add(tip+'\nTry again · '+retry[mode[0]]);
+    return retry[mode[0]];
+  }
+  function languageTip(text) {
+    if(/\bi am agree\b/i.test(text)) return 'Say “I agree” instead of “I am agree”.';
+    if(/\b(he|she|it) don['’]t\b/i.test(text)) return 'Use “doesn’t” with he, she or it.';
+    const past={give:'gave',go:'went',eat:'ate',see:'saw',buy:'bought',make:'made',take:'took'};
+    const match=text.toLowerCase().match(/\b(?:i|we|they|he|she|my friend) (give|go|eat|see|buy|make|take)\b/);
+    if(match && /\b(yesterday|last (week|month|night|year))\b/i.test(text) && !/\b(if|usually|every|always)\b/i.test(text)) {
+      return 'For a finished action in the past, try “'+past[match[1]]+'” instead of “'+match[1]+'”.';
+    }
+    return '';
+  }
+  async function respond(text) {
+    const correction=languageTip(text);
+    add(text,true);
+    if(useAI && local && !correction) {
+      const pending=chat;
+      render();
+      const form=find('form');
+      form.innerHTML='<p role="status">ChyChy is typing…</p>';
+      find('.more').disabled=true;
+      const controller=new AbortController();
+      const cancel=()=>controller.abort();
+      screen.addEventListener('close',cancel,{once:true});
+      find('.back').onclick=()=>{cancel();topics();};
+      try {
+        const reply=await fetch('/coach',{method:'POST',redirect:'error',
+          headers:{'Content-Type':'application/json'},
+          signal:controller.signal,
+          body:JSON.stringify({role:mode[0],topic:chat.topic,words:chat.words,messages:chat.messages.slice(-6)})});
+        if(!reply.ok) throw Error();
+        const {text:response}=await reply.json();
+        if(pending!==chat || !screen.open || !form.isConnected) return;
+        chat.turn++;
+        add(response+(chat.turn===1?'\nTry again · '+retryPrompt():''));
+        render();
+        return;
+      } catch {
+        if(controller.signal.aborted || !screen.open || !form.isConnected) return;
+        useAI=false;
+        add('Local AI unavailable. Switching to the scripted demo.');
+      } finally {screen.removeEventListener('close',cancel);}
+    }
+    const answer=' '+text.toLowerCase().replace(/[^a-z-]+/g,' ')+' ';
+    const missing=chat.words.filter(w=>!answer.includes(' '+w.toLowerCase()+' '));
+    const tip=correction || (missing.length?'Try adding “'+missing[0]+'”.':'You used both expressions!');
+    if(chat.turn===0) add(tip+'\nTry again · '+retryPrompt());
     else if(chat.turn===1) add(tip+'\nWhat example would you give for '+chat.topic+'?');
+    else if(correction) add(correction);
     else add(['What would change if you had only five minutes?','How would you explain that to a younger student?','What do you like about that idea?','What would you do differently tomorrow?'][chat.turn%4]);
     chat.turn++;
     save();
@@ -95,7 +141,7 @@ const Buddy = (() => {
   }
   function render() {
     view('chat theme'+Number(profile.theme),`
-      <div class="chatbar">${back}${avatar()}<div><strong>${escape(profile.name)} 💕</strong><br>${mode[0]} · Scripted demo</div><button class="more">•••</button></div>
+      <div class="chatbar">${back}${avatar()}<div><strong>${escape(profile.name)} 💕</strong><br>${mode[0]} · ${useAI?"Local AI":"Scripted demo"}</div><button class="more">•••</button></div>
       <div class="subject">${escape(chat.topic)} · ${escape(chat.words.join(' / '))}</div>
       <div class="messages">${chat.messages.map(m=>`<div class="${m.mine?'mine':'theirs'}">${m.mine?'':avatar()}<div>${escape(m.text)}<small>${escape(m.time)} ${m.mine?'✓✓':''}</small></div></div>`).join('')}</div>
       <form><button type="button" class="plus" aria-label="Stickers">＋</button><input autocomplete="off" spellcheck="false" maxlength="500" placeholder="Type a message" aria-label="Message" required><button aria-label="Send">➤</button></form>`,topics);
@@ -104,7 +150,7 @@ const Buddy = (() => {
     find('form').onsubmit=e=>{
       e.preventDefault();
       const text=find('input').value.trim();
-      if(text) {respond(text);find('input').focus();}
+      if(text) respond(text).then(()=>find('form input')?.focus());
     };
     find('.more').onclick=settings;
     find('.plus').onclick=()=>{

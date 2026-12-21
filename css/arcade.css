@@ -94,3 +94,8 @@
 #arcade .waiting+.target {margin-top:3dvh}
 #arcade .target .sprite {animation-duration:.25s}
 #arcade.blast .target .sprite {animation:pop .45s .28s forwards}
+#arcade .live,#arcade .ai {display:block;background:#fff4df;color:#34115b;border-radius:24px;padding:7px;margin-top:6px;font-size:14px}
+#arcade .ai input {vertical-align:middle;min-height:20px;width:20px;accent-color:#7435c1}
+#arcade .code {font-size:9cqw;letter-spacing:.1em}
+#arcade .live+.target {margin-top:1dvh}
+#arcade .chatbar button:disabled {opacity:.45}
