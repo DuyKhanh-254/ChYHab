@@ -7,5 +7,6 @@ const BuddyLocal=['http://127.0.0.1:8769','http://localhost:8769'].includes(loca
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({role,topic:chat.topic,words:chat.words,messages:chat.messages.slice(-6)})});
     if(!reply.ok) throw Error();
-    return (await reply.json()).text;
+    const response=await reply.json();
+    return response.skipped ? null : response.text;
   } : null;

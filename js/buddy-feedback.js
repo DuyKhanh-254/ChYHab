@@ -45,15 +45,26 @@ const BuddyFeedback=(()=>{
   };
   function practiceTip(text,words) {
     const normalize=s=>s.toLowerCase().replace(/[^a-z]+/g,' ').trim();
-    let line=' '+normalize(text)+' ';
+    const expanded=text.replace(/\bI['’]m\b/gi,'I am')
+      .replace(/\b(you|we|they)['’]re\b/gi,'$1 are')
+      .replace(/\b(he|she|it)['’]s\b/gi,'$1 is');
+    let line=' '+normalize(expanded)+' ';
+    const matched=[];
     for(const word of words) {
       const [head,...rest]=normalize(word).split(' ');
       const variants=Object.hasOwn(forms,head)?forms[head].split(' '):[];
       const match=[head,...variants].map(form=>' '+[form,...rest].join(' ')+' ').find(term=>line.includes(term));
       if(!match) return 'Try adding “'+word+'”.';
-      line=line.replace(match,' ');
+      matched.push(match.trim());
+      line=line.replace(match,' @ ');
     }
-    if(/^(and|or)?$/.test(line.trim())) return 'Use the two expressions in a sentence about this situation.';
+    // Distinguish naming two words from using them. Quoted dialogue still counts.
+    const list=/^(?:(?:(?:the|my|our|these|your) )?(?:two )?(?:target )?(?:words|phrases|expressions)(?: are)? )?@ (?:(?:and|or) )?@$/;
+    const quoted=expanded.match(/["“‘']([a-z -]+)["”’']\s*(?:,|and|or)\s*["“‘']([a-z -]+)["”’']/i);
+    if(list.test(line.trim()) || (quoted && /\b(find|found|list|spell|write|wrote|words|phrases|expressions)\b/i.test(text)
+        && matched.every(term=>term===normalize(quoted[1])||term===normalize(quoted[2])))) {
+      return 'Use the two expressions in a sentence about this situation.';
+    }
     return '';
   }
   return {languageTip,practiceTip};

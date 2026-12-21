@@ -6,18 +6,32 @@ const path = require('node:path');
 const {duel,vocab}=require('./duel.cjs');
 const {gameCatalog}=require('./js/game-pool.js');
 const flipRoom=require('./flip-room.cjs').local(new Set(gameCatalog(vocab).map(w=>w.id)));
-async function coach({role,topic,words,messages}) {
-  const system='You are ChyChy, a friendly English tutor speaking as a '+role+
-    '. Use simple English. Keep it school-safe, non-romantic, never ask for private details. Topic: '+topic+
-    '. Target expressions: '+words.join(', ')+'. Respond to the last message naturally. Correct one real error briefly if needed, then ask a related question in a new context. Max 35 words.';
-  const reply=await fetch('http://127.0.0.1:11434/api/chat',{
+function practiceQuestion(text,answer) {
+  // Do not let an unsolicited model correction override the learner's account.
+  if(!/^(who|what|where|when|why|how|which|do|does|did|are|is|can|could|will|would|have|has)\b[^.!?\n]+\?$/i.test(text) ||
+    text.split(/\s+/).length>25 || /\b(correct|correction|incorrect|wrong|mistake|error|instead of|actually|you mean|should say)\b/i.test(text)) return false;
+  const time=/\b(yesterday|today|tomorrow|tonight|(?:last|this|next) (?:week|month|year|night|morning|weekend)|(?:mon|tues|wednes|thurs|fri|satur|sun)day|\d+(?::\d+)?)\b/g;
+  const original=new Set(answer.toLowerCase().match(time));
+  return (text.toLowerCase().match(time)||[]).every(t=>original.has(t));
+}
+async function coach({role,topic,words,messages},request=fetch) {
+  if(!['Friend','Classmate','Mentor','Work'].includes(role) || !messages.at(-1)?.mine) throw Error('Invalid chat');
+  const practice=messages.filter(m=>m.mine).length<=2;
+  const system='You are ChyChy, a friendly English conversation partner. Role: '+role+
+    '. Use simple English. Stay school-safe and non-romantic. Never ask for private details. Keep the learner’s facts intact. '+
+    (practice?'Ask only ONE short English follow-up question about the learner’s answer. Start with a question word. No introduction, feedback, corrections, dates or invented details. End with a question mark.':
+      'Respond naturally to the last message. Do not grade or rewrite the answer. Max 35 words.');
+  const turns=practice?[{role:'user',content:messages.at(-1).text}]:
+    [{role:'user',content:JSON.stringify({topic,words})},...messages.slice(-6).map(m=>({role:m.mine?'user':'assistant',content:m.text}))];
+  const reply=await request('http://127.0.0.1:11434/api/chat',{
     method:'POST',redirect:'error',signal:AbortSignal.timeout(60000),
     headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({model:'qwen3.5:2b',stream:false,think:false,options:{num_predict:100,num_ctx:2048},
-      messages:[{role:'system',content:system},...messages.slice(-6).map(m=>({role:m.mine?'user':'assistant',content:m.text}))]})
+    body:JSON.stringify({model:'qwen3.5:2b',stream:false,think:false,options:{num_predict:100,num_ctx:2048,temperature:practice?0:0.5},
+      messages:[{role:'system',content:system},...turns]})
   });
   const text=(await reply.json()).message?.content?.trim();
   if(!reply.ok||!text) throw Error('Local model unavailable');
+  if(practice && !practiceQuestion(text,messages.at(-1).text)) return {skipped:true};
   return {text};
 }
 const port=8769;
@@ -51,4 +65,4 @@ if(require.main===module) http.createServer(async(req,res)=>{
     res.writeHead(200,{'Content-Type':type});res.end(file);
   } catch(err) {send(400,{error:err.message==='No shared words'?err.message:'Unavailable'});}
 }).listen(port,'127.0.0.1');
-module.exports={duel};
+module.exports={duel,coach};
