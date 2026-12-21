@@ -67,6 +67,7 @@
 @keyframes pop {to{transform:scale(1.8);opacity:0}}
 @keyframes appear {from{opacity:0}}
 #arcade.final .brand {left:3%}
+#arcade.final .back+.brand {left:auto;right:3%}
 #arcade .champ {width:35%;margin:5dvh auto -8cqw}
 #arcade.final h1 {margin:0 auto -4cqw;background:linear-gradient(#dc9dff,#7931e9);width:80%;border-radius:7cqw;padding:2cqw;font-size:10cqw}
 #arcade .board {margin:0 auto 4cqw;width:94%;padding:8cqw 3cqw 5cqw}
@@ -98,4 +99,6 @@
 #arcade .ai input {vertical-align:middle;min-height:20px;width:20px;accent-color:#7435c1}
 #arcade .code {font-size:9cqw;letter-spacing:.1em}
 #arcade .live+.target {margin-top:1dvh}
+#arcade .rematch {font-size:4.5cqw;background:#ffeaa7;color:#411970}
+#arcade .rematch:disabled {background:#fff2dd}
 #arcade .chatbar button:disabled {opacity:.45}

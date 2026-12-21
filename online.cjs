@@ -36,7 +36,7 @@ function makeServer(key,origin) {
       req.setEncoding('utf8');
       for await(const part of req) {raw+=part;if(raw.length>16384) return send(413,{});}
       const body=JSON.parse(raw);
-      if(!['create','join','start','status','answer','leave'].includes(body.action)) return send(400,{});
+      if(!['create','join','start','status','answer','rematch','leave'].includes(body.action)) return send(400,{});
       send(200,duel(body));
     } catch(error) {
       send(400,{error:error.message==='No shared words'?error.message:'Room unavailable'});
@@ -50,4 +50,4 @@ if(require.main===module) {
     throw Error('Set METEOR_ORIGIN to the exact HTTPS origin');
   makeServer(key,origin).listen(8771,'127.0.0.1',()=>console.log('Private invitation: '+origin+'/#key='+key));
 }
-module.exports={makeServer};
+module.exports={makeServer,files};

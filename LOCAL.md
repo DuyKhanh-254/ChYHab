@@ -32,7 +32,26 @@ Mỗi unit có một nhóm từ chọn lọc. Ba unit ban đầu có nguồn tro
 - 8-11 [Unit 11](https://vietjack.com/tieng-anh-8-moi/tu-vung-unit-11-lop-8.jsp)
 - 8-12 [Unit 12](https://vietjack.com/tieng-anh-8-moi/tu-vung-unit-12-lop-8.jsp)
 
-## Meteor 1v1 qua Internet
+## Meteor 1v1 thường trực
+
+Máy chủ riêng tại [chyhab-meteor.nvuacademy.workers.dev](https://chyhab-meteor.nvuacademy.workers.dev/) hoạt động độc lập với máy cá nhân. Trang chỉ cho chơi bằng liên kết riêng. Không đưa liên kết có khóa vào repo, ảnh chụp công khai hay kênh hỗ trợ công khai.
+
+1. Mở liên kết thành viên và lưu vào dấu trang. Mỗi thành viên có thể tạo phòng. Bộ từ mặc định là Global Success lớp 8 Unit 1 trộn lớp 7.
+2. Chọn **Play 1v1 → Create room → Copy invite link**. Gửi riêng liên kết vừa sao chép. Người nhận bấm **Join room**. Khách chỉ được vào phòng được mời. Hai thành viên cũng có thể mở dấu trang riêng và nhập mã phòng 6 số.
+3. Máy chủ lấy phần giao của hai bộ từ, chấm điểm và đồng bộ hai màn hình. Mỗi người có 3 tim. Khi đủ từ, mỗi lượt có 14 câu điền chữ, 3 Anh–Việt và 3 Việt–Anh. Cùng chọn **Rematch** để chơi lại trong phòng. Thành viên có thể chọn **New room** để mời người khác. Xu chỉ minh họa.
+4. Khi tải lại cùng thẻ, chọn **Resume room** để tiếp tục nếu phiên còn hiệu lực và trình duyệt cho phép lưu phiên. Chủ động thoát giữa trận sẽ hủy trận. Nếu mất liên lạc khoảng 3 phút, người còn lại có thể tạo phòng khác. Phòng được dọn sau 30 phút kể từ thao tác tạo, vào, trả lời hoặc đề nghị chơi lại gần nhất. Việc mở trang chờ không gia hạn phòng.
+
+Tệp công khai nằm trong danh sách cho phép của `online.cjs`. Cloudflare Worker chỉ nhận yêu cầu trò chơi và kiểm tra trạng thái. Mỗi phòng dùng một Durable Object có bộ nhớ SQLite và lịch tự dọn. Dữ liệu truyền gồm ID từ, đáp án, mã phòng và mã phiên. Ứng dụng lưu tạm bộ đề, điểm, từ sai và mã phiên để phục hồi trận. Không lưu nội dung người chơi gõ vào ô trả lời. ChyBuddy, tài khoản, ví và lịch sử học vẫn nằm ngoài dịch vụ này.
+
+### Vận hành riêng dịch vụ Meteor
+
+Từ thư mục repo, chạy `node --test` với Node 22 trở lên. Dùng Wrangler 4 đã đăng nhập đúng tài khoản. Chỉ chạy các lệnh triển khai trong thư mục `cloud` trên nhánh làm việc. Cấu hình không liên kết quy trình xuất bản tự động của Git.
+
+- Chạy `node build.cjs` và `wrangler deploy --dry-run` để kiểm tra bản đóng gói. Để thử cục bộ, đặt `METEOR_KEYS` thử nghiệm trong `cloud/.dev.vars`, chạy `wrangler dev --local` và mở đường dẫn do Wrangler in ra kèm `/#key=<khóa-thử>`. Không dùng khóa thật cho bản local.
+- Mỗi khóa thành viên là 32 byte ngẫu nhiên mã hóa base64url. Ghép các khóa bằng dấu phẩy thành một chuỗi trong secret `METEOR_KEYS`. Lần đầu có thể dùng `wrangler deploy --strict --secrets-file <đường-dẫn-JSON-ngoài-repo>` với một trường duy nhất là `METEOR_KEYS`. Cập nhật mã bằng `wrangler deploy --strict`. Khi thay khóa, dùng `wrangler secret put METEOR_KEYS`, nhập lại các khóa còn hiệu lực cùng khóa thay thế và cấp lại dấu trang tương ứng.
+- Kiểm tra `GET /health`, sau đó dùng hai phiên độc lập để tạo phòng, tham gia, trả lời, thử tải lại và chơi lại. Kiểm tra hạn mức tại [Workers](https://developers.cloudflare.com/workers/platform/limits/) và [Durable Objects](https://developers.cloudflare.com/durable-objects/platform/pricing/).
+
+## Meteor 1v1 qua đường hầm tạm thời
 
 Chỉ mở cổng riêng của Meteor qua HTTPS. Không chuyển tiếp cổng 8769, Ollama hoặc thư mục dự án. Máy chủ giữ trạng thái phòng trong RAM, dùng chung một tiến trình cho hai người. Máy chủ và đường hầm cần chạy suốt lúc chơi.
 
@@ -41,6 +60,6 @@ Chỉ mở cổng riêng của Meteor qua HTTPS. Không chuyển tiếp cổng 8
 3. Mỗi bên chọn phạm vi học. Mặc định là Global Success lớp 8 Unit 1 trộn lớp 7. Chọn Play 1v1 → Create room → Copy invite link. Gửi riêng link vừa sao chép cho đối thủ. Người nhận chọn Join room trên trang mời. Nếu chỉ chia sẻ link không có mã phòng, người nhận bấm Play 1v1 rồi nhập mã 6 số.
 4. Khi kết thúc, chọn New room để tạo phòng mới. Dùng Ctrl+C tại cả hai cửa sổ để ngừng chia sẻ. Đường dẫn cũ sẽ hết hiệu lực.
 
-Giữ riêng toàn bộ link. Người giữ khóa có thể tạo và vào phòng trên cùng máy chủ. Chỉ dùng dữ liệu luyện tập, không nhập thông tin cá nhân. Danh sách ID từ, đáp án, mã phiên và điểm đi qua Cloudflare tới máy chủ. Không có tài khoản, ví, hội thoại hoặc lưu lịch sử trận trên máy chủ. Máy chủ chấm đáp án và không trả đáp án trước lượt trả lời. Đây là chế độ luyện tập, người chơi vẫn có thể tra từ từ kho công khai. Khi mất kết nối ngắn ứng dụng thử gửi lại với cùng mã lượt để tránh tính điểm hai lần. Nếu đóng hoặc tải lại trang giữa trận, hãy tạo phòng mới.
+Giữ riêng toàn bộ link. Người giữ khóa của đường hầm có thể tạo và vào phòng trên cùng máy chủ. Chỉ dùng dữ liệu luyện tập, không nhập thông tin cá nhân. Danh sách ID từ, đáp án, mã phiên và điểm đi qua Cloudflare tới máy chủ. Không có tài khoản, ví, hội thoại hoặc lưu lịch sử trận trên máy chủ. Máy chủ chấm đáp án và không trả đáp án trước lượt trả lời. Đây là chế độ luyện tập, người chơi vẫn có thể tra từ từ kho công khai. Khi mất kết nối ngắn ứng dụng thử gửi lại với cùng mã lượt để tránh tính điểm hai lần. Có thể tải lại cùng thẻ và chọn Resume room trước khi phòng hết hạn.
 
 Tài liệu [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/).

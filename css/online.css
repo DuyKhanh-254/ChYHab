@@ -8,4 +8,7 @@ main button {display:block;margin:1rem auto;width:95%;border:2px solid white;pad
 #info {background:#211459d9;padding:12px;border-radius:16px;font-size:14px}
 #arcade .invite {margin:10px auto;font-size:14px;width:95%}
 #arcade .board input {max-width:100%}
+main #enter:disabled {box-shadow:none;background:#40306e;cursor:default}
+#arcade .copy {background:#531f9c;color:white}
+#arcade .invite {text-overflow:ellipsis}
 @media(min-width:500px){main{padding-inline:24px}}
