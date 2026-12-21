@@ -10,12 +10,20 @@ const Practice = (() => {
   function remember(id) {
     appState.gameLearned = [...new Set([...learned(), id])];
   }
+  // Games always draw from the words the learner has already studied. The set is chosen in the study area, never inside a game.
+  const fallbackProfile={track:'gs',grade:8,unit:1,lower:true};
+  function setProfile(profile,known) {
+    appState.gameProfile=profile;
+    if(Array.isArray(known)) appState.gameLearned=known;
+    saveState();
+    refresh();
+  }
   function pool() {
     const studied=new Set(learned());
     // Manual review flags never override a removed CEFR word or the course boundary.
     const due = [...appState.srsDue,...marked().filter(id=>studied.has(id))];
     const priority = word => due.includes(word.id)?2:studied.has(word.id)?1:0;
-    const profile=appState.gameProfile;
+    const profile=appState.gameProfile||fallbackProfile;
     const all=gamePool(shuffled(catalog),profile,due,learned());
     if(profile?.track!=='gs' || !profile.lower) return all;
     const own=all.filter(w=>w.grade===profile.grade);
@@ -26,10 +34,9 @@ const Practice = (() => {
       .sort((a,b)=>priority(b)-priority(a));
   }
   function refresh() {
-    const p = appState.gameProfile;
-    const label = p?.track === 'gs' ? 'Lớp '+p.grade+' · đến Unit '+p.unit+(p.lower?' + lớp dưới':'') : p?.level;
-    document.querySelector('#practice-set').textContent = label ?
-      label+' · '+pool().length+' từ · Đổi bộ' : 'Chọn bộ từ ôn tập';
+    // Informational only: games show how many learned words they will use. There is no picker inside a game.
+    const note = document.querySelector('#practice-set');
+    if (note) note.textContent = 'Trò chơi dùng '+pool().length+' từ bạn đã học, chọn ngẫu nhiên';
   }
   function display(title,markup) {
     dialog.querySelector('h2').textContent = title;
@@ -102,13 +109,14 @@ const Practice = (() => {
       next?.();
     };
   }
-  function ready(next) {
+  function ready() {
     if(pool().length) return true;
-    configure(next);
+    display('Chưa có từ để ôn',`<p>Bạn chưa có từ đã học. Hãy học từ ở phần <strong>Học từ</strong> trước, rồi quay lại chơi nhé.</p><button class="primary" data-stop>Đã hiểu</button>`);
+    body.querySelector('[data-stop]').onclick=()=>dialog.close();
     return false;
   }
   function study() {
-    if(!ready(study)) return;
+    if(!ready()) return;
     const words=pool();
     let i=0;
     function render() {
@@ -145,17 +153,17 @@ const Practice = (() => {
     render();
   }
   function meteor() {
-    if(ready(meteor)) Arcade.enter();
+    if(ready()) Arcade.enter();
   }
   function buddy() {
-    if(ready(buddy)) Buddy.start();
+    if(ready()) Buddy.start();
   }
-  return {pool,ready,configure,refresh,remember,reviewing,study,meteor,buddy};
+  return {pool,ready,configure,setProfile,refresh,remember,reviewing,study,meteor,buddy};
 })();
 
 if(new URLSearchParams(location.search).get('games')==='1') {
   window.addEventListener('load',()=>{
     showScreen('screen-games');
-    requestAnimationFrame(()=>document.querySelector('#practice-set').scrollIntoView());
+    requestAnimationFrame(()=>document.querySelector('#practice-set')?.scrollIntoView());
   });
 }

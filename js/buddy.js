@@ -89,8 +89,7 @@ const Buddy = (() => {
     const pool=Practice.pool();
     let words=pool.slice(0,2).map(w=>w.word);
     if(words.length<2) {
-      sheet('More words needed','<p>Choose at least two learned words.</p><button class="edit">Choose words</button>');
-      find('.edit').onclick=()=>{screen.close();Practice.configure(start);};
+      sheet('More words needed','<p>Learn at least two words in the study area first.</p>');
       return;
     }
     const greeting={

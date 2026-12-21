@@ -29,7 +29,6 @@ const Arcade=(()=>{
 function showScreen() { Buddy.start(); }
 document.addEventListener('DOMContentLoaded',()=>{
   Practice.refresh();
-  document.querySelector('#practice-set').onclick=()=>Practice.configure(Buddy.start);
   document.querySelector('#practice header button').onclick=()=>document.querySelector('#practice').close();
   document.querySelector('#practice').addEventListener('close',()=>{
     if(!Arcade.screen.open) Buddy.start();

@@ -30,7 +30,6 @@ function deal() {
     document.querySelector('#another').textContent='✓ Hoàn thành · Chơi tiếp';
   });
 }
-document.querySelector('#practice-set').onclick=()=>Practice.configure(deal);
 document.querySelector('#practice header button').onclick=()=>document.querySelector('#practice').close();
 document.querySelector('#another').onclick=deal;
 document.querySelector('#modes').onclick=openGame;

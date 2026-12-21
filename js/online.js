@@ -7,7 +7,6 @@ const guest=invitation.has('guest');
 const key=invitation.get(guest?'guest':'key');
 const code=invitation.get('room');
 const enter=document.querySelector('#enter');
-document.querySelector('#practice-set').onclick=()=>Practice.configure();
 document.querySelector('#practice header button').onclick=()=>document.querySelector('#practice').close();
 Practice.refresh();
 if(!/^[\w-]{32,100}$/.test(key||'') || (guest||code!==null) && !/^[0-9]{6}$/.test(code||'')) {

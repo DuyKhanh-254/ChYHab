@@ -86,16 +86,11 @@ const WordFlip = (() => {
       <p>${bank?.active?'Complete a full Single board to earn coins. Short boards are practice only. In 1v1 only the final result counts.':'Coin previews never change your wallet.'}${game ? ' The clock keeps running.' : ''}</p>`);
   }
   function options() {
-    pop('Settings', `<p>${setName()}</p>${game || room ? '<p>Return home to change words. The clock keeps running.</p>' :
-      '<button class="wf-pill wf-set">Change word set</button>'}
+    pop('Settings', `<p>${setName()}</p>${game || room ? '<p>The clock keeps running.</p>' : '<p>Cards use words you have already studied, picked at random.</p>'}
       <p><label><input type="checkbox" class="wf-motion"> Reduce motion</label></p>`);
     const motion = find('.wf-motion');
     motion.checked = screen.classList.contains('wf-still');
     motion.onchange = () => screen.classList.toggle('wf-still', motion.checked);
-    if (find('.wf-set')) find('.wf-set').onclick = () => {
-      find('.wf-pop').close();
-      Practice.configure(() => find('.wf-home') ? menu() : lobby());
-    };
   }
   function setName() {
     const p = appState.gameProfile;

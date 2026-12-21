@@ -21,7 +21,6 @@ function describeSet() {
   $('#track').textContent=p.track==='gs'?`Global Success ${p.grade}`:'CEFR · '+p.level;
   const scope=p.track==='gs'?`Unit ${p.unit===1?'1':'1–'+p.unit}${p.lower?' + lớp 7':''}`:'Đã học';
   $('#selection').textContent=scope+' · '+Practice.pool().length+' từ';
-  $('#practice-set').textContent='Đổi bộ từ';
 }
 function showWallet() {
   const w=ChyWallet;
@@ -50,7 +49,6 @@ function invitation() {
   else if(/^\d{6}$/.test(meteor)) Arcade.enter(meteor);
   else if(FlipOnline.saved()) flip();
 }
-$('#practice-set').onclick=()=>Practice.configure(describeSet);
 $('#study').onclick=Practice.study;
 $('#practice header button').onclick=()=>$('#practice').close();
 $('#practice').addEventListener('close',describeSet);
