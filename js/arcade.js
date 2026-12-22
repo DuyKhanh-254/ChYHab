@@ -380,7 +380,7 @@ const Arcade = (() => {
     if(!('speechSynthesis' in window)) sayBtn.hidden=true;
     // The on-screen keyboard shrinks the visual viewport on phones. Keep the typing bar above it.
     const vv=window.visualViewport;
-    const fit=()=>{if(vv){tg.style.height=vv.height+'px';tg.style.transform='translateY('+vv.offsetTop+'px)';}requestAnimationFrame(()=>field.style.setProperty('--fh',field.clientHeight+'px'));};
+    const fit=()=>{if(vv){tg.style.height=Math.min(screen.clientHeight,vv.height)+'px';tg.style.transform='translateY('+vv.offsetTop+'px)';}requestAnimationFrame(()=>field.style.setProperty('--fh',field.clientHeight+'px'));};
     vv?.addEventListener('resize',fit);vv?.addEventListener('scroll',fit);fit();
     function cleanup() {
       over=true;cancelAnimationFrame(raf);vv?.removeEventListener('resize',fit);vv?.removeEventListener('scroll',fit);

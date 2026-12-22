@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="css/upgrade.css?v=5" />
   <link rel="stylesheet" href="css/game-font.css">
   <link rel="stylesheet" href="css/practice.css">
-  <link rel="stylesheet" href="css/arcade.css">
+  <link rel="stylesheet" href="css/arcade.css?v=3">
   <link rel="stylesheet" href="css/meteor.css">
   <link rel="stylesheet" href="css/word-flip.css">
   <link rel="stylesheet" href="css/wallet.css">
@@ -3258,24 +3258,30 @@
         </div>
       </div>
 
+      <!-- Game dialogs live inside the phone frame so they keep the phone shape. -->
+      <dialog id="practice" aria-labelledby="practice-title">
+        <header><h2 id="practice-title"></h2><button aria-label="Đóng" onclick="this.closest('dialog').close()">✕</button></header>
+        <section></section>
+      </dialog>
+      <dialog id="word-flip" aria-label="Word Flip" lang="en"></dialog>
+      <dialog id="arcade" aria-label="ChYHab" lang="en"></dialog>
     </div> <!-- /#phone-frame -->
   </main> <!-- /#app-container -->
 
+  <script>
+    // Dialogs inside #phone-frame open non-modally so the game keeps the phone shape instead of covering the whole window.
+    (function(){const modal=HTMLDialogElement.prototype.showModal;
+      HTMLDialogElement.prototype.showModal=function(){return this.closest('#phone-frame')?this.show():modal.call(this);};})();
+  </script>
   <script src="js/data.js?v=1"></script>
-  <dialog id="practice" aria-labelledby="practice-title">
-    <header><h2 id="practice-title"></h2><button aria-label="Đóng" onclick="this.closest('dialog').close()">✕</button></header>
-    <section></section>
-  </dialog>
   <script src="js/game-pool.js"></script>
   <script src="js/word-flip.js"></script>
-  <dialog id="word-flip" aria-label="Word Flip" lang="en"></dialog>
   <script src="js/game-rewards.js"></script>
   <script src="js/wallet.js"></script>
   <script src="js/flip-rules.js"></script>
   <script src="js/flip-online.js"></script>
   <script src="js/word-flip-game.js"></script>
   <script src="js/app.js?v=10"></script>
-  <dialog id="arcade" aria-label="ChYHab" lang="en"></dialog>
   <script src="js/arcade.js"></script>
   <script src="js/buddy-feedback.js"></script>
   <script src="js/buddy-local.js"></script>

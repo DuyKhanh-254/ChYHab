@@ -1,6 +1,6 @@
 #arcade {
   margin:auto; padding:0; border:none; max-width:100vw; max-height:100dvh;
-  width:min(100vw,450px, max(360px,56dvh)); height:100dvh; container-type:inline-size;
+  --w:min(100vw,430px,calc(100dvh * .48)); width:var(--w); height:min(100dvh,calc(var(--w) * 2.17)); container-type:inline-size;
   color:#381875; font:800 16px/1.25 Nunito,"Segoe UI",sans-serif; text-align:center;
   background:#242279 url(../assets/world.png) left center/200% 100% no-repeat;
   overflow-wrap:anywhere; overscroll-behavior:contain;
@@ -102,3 +102,11 @@
 #arcade .rematch {font-size:4.5cqw;background:#ffeaa7;color:#411970}
 #arcade .rematch:disabled {background:#fff2dd}
 #arcade .chatbar button:disabled {opacity:.45}
+
+/* Embedded in the phone frame (desktop preview and phones): fill the frame instead of the window. */
+#phone-frame {position:relative}
+#phone-frame>dialog:not([open]) {display:none}
+#phone-frame>dialog#arcade, #phone-frame>dialog#word-flip {position:absolute; inset:0; margin:0; width:100%; max-width:none; height:100%; max-height:none; z-index:60}
+#phone-frame>dialog#practice {position:absolute; inset:0; margin:auto; max-width:94%; max-height:92%; z-index:61}
+/* Keep the HUD clear of the phone notch in the desktop preview frame. */
+@media (min-width:481px) {#phone-frame #arcade.typing .tg-hud {padding-top:34px}}
