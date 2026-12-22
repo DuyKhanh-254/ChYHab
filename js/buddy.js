@@ -143,15 +143,32 @@ const Buddy = (() => {
       screen.addEventListener('close',cancel,{once:true});
       find('.back').onclick=()=>{cancel();topics();};
       try {
-        const response=await local(mode[0],pending,controller.signal,true);
+        let bubble;
+        const show=text=>{
+          // Show the reply while it is still being written, without rebuilding the whole chat.
+          if(pending!==chat || !screen.open) return;
+          if(!bubble) {
+            const log=find('.messages');
+            log.insertAdjacentHTML('beforeend','<div class="theirs">'+avatar()+'<div><span></span></div></div>');
+            bubble=log.lastElementChild.querySelector('span');
+          }
+          bubble.textContent=text;
+          const log=find('.messages');
+          log.scrollTop=log.scrollHeight;
+        };
+        const response=local.stream
+          ? await local.stream(mode[0],pending,controller.signal,show)
+          : await local(mode[0],pending,controller.signal,true);
         if(pending!==chat || !screen.open) return;
         if(typeof response!=='string'||!response.trim()) throw Error();
         add(response.trim());
         render();
         return;
-      } catch {
+      } catch(error) {
         if(controller.signal.aborted && pending!==chat) return;
         if(pending!==chat || !screen.open) return;
+        // Keep what the learner already read if the stream broke part-way.
+        if(error?.partial?.trim()) {add(error.partial.trim());render();return;}
         add('Sorry, my brain froze for a second! 😅 Can you say that again?');
         render();
         return;

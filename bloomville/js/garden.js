@@ -33,8 +33,8 @@
   function hud(opts) {
     const S = BV.S;
     return `
-      <img class="bv-abs" ${abs(24, 24, 272)} src="${U}hud_avatar.png" alt="" />
-      <img class="bv-abs" ${abs(64, 180, 360)} src="${U}hud_xp.png" alt="" />
+      <img class="bv-abs" ${abs(24, 24, 272)} src="${U}hud_avatar.webp" alt="" />
+      <img class="bv-abs" ${abs(64, 180, 360)} src="${U}hud_xp.webp" alt="" />
       <div class="bv-abs bv-drop-ic" ${abs(292, 36, 64)}>${dropSvg}</div>
       ${pill('water', 346, 30, 159, 92, `${S.water}/${C.garden.maxWater}`, 10, 62)}
       ${pill('coin', 510, 24, 215, 102, fmt(S.coins), 38, 41)}
@@ -84,18 +84,18 @@
       ${hud()}
       <button class="bv-abs bv-back" ${abs(452, 186, 72)} data-act="hub" aria-label="Quay lại Trò chơi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button class="bv-abs bv-balloon" ${abs(850, 110, 250)} data-act="balloon" aria-label="Đơn khinh khí cầu"></button>
-      <button class="bv-abs bv-img-btn" ${abs(24, 298, 156)} data-act="tasks"><img src="${U}btn_tasks.png" alt="Tasks" /></button>
-      <button class="bv-abs bv-img-btn" ${abs(24, 482, 156)} data-act="events"><img src="${U}btn_events.png" alt="Events" /></button>
-      <button class="bv-abs bv-img-btn" ${abs(24, 660, 156)} data-act="rewards"><img src="${U}btn_rewards.png" alt="Rewards" /></button>
+      <button class="bv-abs bv-img-btn" ${abs(24, 298, 156)} data-act="tasks"><img src="${U}btn_tasks.webp" alt="Tasks" /></button>
+      <button class="bv-abs bv-img-btn" ${abs(24, 482, 156)} data-act="events"><img src="${U}btn_events.webp" alt="Events" /></button>
+      <button class="bv-abs bv-img-btn" ${abs(24, 660, 156)} data-act="rewards"><img src="${U}btn_rewards.webp" alt="Rewards" /></button>
       ${label('ic_home', 'Home', 410, 735, 'home')}
       ${label('ic_cart', 'Market', 205, 1118, 'market')}
       ${label('ic_flower', 'Flower Shop', 800, 985, 'soon')}
       ${label('ic_shirt', 'Outfit Shop', 1030, 1235, 'soon')}
       <div class="bv-beds">${BV.S.beds.map(bedHTML).join('')}</div>
-      <button class="bv-abs bv-img-btn" ${absB(84, 36, 228)} data-act="upgrade"><img src="${U}nav_upgrade.png" alt="Upgrade" /></button>
-      <button class="bv-abs bv-img-btn" ${absB(338, 36, 222)} data-act="friends"><img src="${U}nav_friends.png" alt="Friends" /></button>
-      <button class="bv-abs bv-img-btn" ${absB(576, 36, 214)} data-act="clan"><img src="${U}nav_clan.png" alt="Clan" /></button>
-      <button class="bv-abs bv-img-btn" ${absB(804, 36, 228)} data-act="soon" data-name="Collection"><img src="${U}nav_collection.png" alt="Collection" /></button>
+      <button class="bv-abs bv-img-btn" ${absB(84, 36, 228)} data-act="upgrade"><img src="${U}nav_upgrade.webp" alt="Upgrade" /></button>
+      <button class="bv-abs bv-img-btn" ${absB(338, 36, 222)} data-act="friends"><img src="${U}nav_friends.webp" alt="Friends" /></button>
+      <button class="bv-abs bv-img-btn" ${absB(576, 36, 214)} data-act="clan"><img src="${U}nav_clan.webp" alt="Clan" /></button>
+      <button class="bv-abs bv-img-btn" ${absB(804, 36, 228)} data-act="soon" data-name="Collection"><img src="${U}nav_collection.webp" alt="Collection" /></button>
       `;
     updateTimers();
   }
@@ -165,13 +165,13 @@
     const S = BV.S;
     const owned = C.flowers.filter(f => (S.flowers[f.id] || 0) > 0).sort((a, b) => S.flowers[b.id] - S.flowers[a.id]);
     el.innerHTML = `${hud({ menu: true })}
-      <img class="bv-abs bv-home-sign" ${abs(345, 108, 490)} src="${U}home_sign.png" alt="Home" />
+      <img class="bv-abs bv-home-sign" ${abs(345, 108, 490)} src="${U}home_sign.webp" alt="Home" />
       <div class="bv-panel">
         <div class="bv-tickets">
-          <div class="bv-ticket"><img src="${U}ticket_outfit.png" alt="" /><b>Outfit Ticket</b><span>×${S.outfitTickets}</span></div>
-          <div class="bv-ticket"><img src="${U}ticket_premium.png" alt="" /><b>Premium Outfit Ticket</b><span>×${S.premiumTickets}</span></div>
+          <div class="bv-ticket"><img src="${U}ticket_outfit.webp" alt="" /><b>Outfit Ticket</b><span>×${S.outfitTickets}</span></div>
+          <div class="bv-ticket"><img src="${U}ticket_premium.webp" alt="" /><b>Premium Outfit Ticket</b><span>×${S.premiumTickets}</span></div>
         </div>
-        <img class="bv-vine" src="${U}vine.png" alt="" />
+        <img class="bv-vine" src="${U}vine.webp" alt="" />
         <div class="bv-fgrid">${owned.map(f => `<div class="bv-ftile"><img src="${A}flowers/${f.sprite}.png" ${f.filter ? `style="filter:${f.filter}"` : ''} alt="" /><b>${f.name}</b><span>${smallFlower}${S.flowers[f.id]}</span></div>`).join('')}</div>
       </div>`;
   }

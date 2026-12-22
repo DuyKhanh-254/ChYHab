@@ -13,7 +13,7 @@
       "../match.cjs", "../duel.cjs", "../online.cjs", "../online.html",
       "../js/game-pool.js", "../js/online.js", "../js/practice.js", "../js/arcade.js",
       "../js/data.js", "../css/online.css", "../css/practice.css", "../css/arcade.css",
-      "../assets/cast.png", "../assets/world.png", "../assets/meteor-expressions.png",
+      "../assets/cast.webp", "../assets/world.webp", "../assets/meteor-expressions.webp",
       "../css/meteor.css", "../css/game-font.css", "../js/game-rewards.js",
       "../assets/nunito-latin-wght-normal.woff2", "../assets/nunito-vietnamese-wght-normal.woff2"
     ]

@@ -54,12 +54,12 @@ button:focus-visible,summary:focus-visible {outline:3px solid #1872bd;outline-of
 }
 .game-tile .art {position:relative;width:80%;aspect-ratio:1;display:block;z-index:-1;margin:auto}
 .game-tile i {position:absolute;inset:0;display:block;filter:drop-shadow(0 5px 4px #34152035)}
-.meteor {--rim:#5433a9;background:linear-gradient(#2921820a 30%,#351578 83%),url(assets/world.png) left center/200% 100%}
-.meteor i {background:url(assets/cast.png) 0 0/300% 300%;transform:rotate(-5deg) scale(.925)}
-.flip {--rim:#cc5317;background:linear-gradient(#fff8dd10 33%,#af3905 86%),url(assets/word-flip-garden.png) center/cover}
-.flip i {background:url(assets/word-flip-cast.png) 0 0/200% 200%}
-.buddy {--rim:#057866;background:linear-gradient(#ffffff10 26%,#016d61 86%),url(assets/world.png) right center/200% 100%}
-.buddy i {background:url(assets/cast.png) 100% 50%/300% 300%}
+.meteor {--rim:#5433a9;background:linear-gradient(#2921820a 30%,#351578 83%),url(assets/world.webp) left center/200% 100%}
+.meteor i {background:url(assets/cast.webp) 0 0/300% 300%;transform:rotate(-5deg) scale(.925)}
+.flip {--rim:#cc5317;background:linear-gradient(#fff8dd10 33%,#af3905 86%),url(assets/word-flip-garden.webp) center/cover}
+.flip i {background:url(assets/word-flip-cast.webp) 0 0/200% 200%}
+.buddy {--rim:#057866;background:linear-gradient(#ffffff10 26%,#016d61 86%),url(assets/world.webp) right center/200% 100%}
+.buddy i {background:url(assets/cast.webp) 100% 50%/300% 300%}
 .label {display:flex;flex-direction:column;padding-bottom:12px;text-shadow:0 2px 2px #1a130d35}
 .label b {font-size:clamp(25px,11.5cqw,35px);line-height:1.2;white-space:nowrap;font-weight:1000;letter-spacing:-1.1px}
 .label small {font-size:16px;font-weight:800;margin-top:4px}
@@ -108,9 +108,9 @@ button:focus-visible,summary:focus-visible {outline:3px solid #1872bd;outline-of
   .label b {font-size:clamp(19px,6.8cqw,30px);letter-spacing:-.6px}
   .label small {font-size:clamp(12px,3.8cqw,16px);margin-top:3px}
   .go {width:11.5cqw;height:11.5cqw;max-width:46px;max-height:46px;font-size:4.4cqw}
-  .meteor {background:linear-gradient(90deg,transparent,#39167ec9 33%,#39277e),url(assets/world.png) left center/200% auto}
-  .flip {background:linear-gradient(90deg,transparent,#af3905d1 31%,#ac3d0a),url(assets/word-flip-garden.png) center 67%/cover}
-  .buddy {background:linear-gradient(90deg,transparent,#006451d6 32%,#056650),url(assets/world.png) right center/200% auto}
+  .meteor {background:linear-gradient(90deg,transparent,#39167ec9 33%,#39277e),url(assets/world.webp) left center/200% auto}
+  .flip {background:linear-gradient(90deg,transparent,#af3905d1 31%,#ac3d0a),url(assets/word-flip-garden.webp) center 67%/cover}
+  .buddy {background:linear-gradient(90deg,transparent,#006451d6 32%,#056650),url(assets/world.webp) right center/200% auto}
   .play footer {font-size:12px;margin-top:20px}
 }
 @media(max-width:350px){

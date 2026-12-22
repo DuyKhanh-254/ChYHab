@@ -17,7 +17,9 @@ assets.set('_headers', `/*
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Cache-Control: no-cache
+
+/assets/*
+  Cache-Control: public, max-age=604800
 `);
 fs.mkdirSync(site, {recursive:true});
 for (const file of fs.readdirSync(site, {recursive:true, withFileTypes:true})) {

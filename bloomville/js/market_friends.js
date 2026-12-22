@@ -80,7 +80,7 @@
       : (N.requests.map((p, i) => `<div class="bv-frow req">${avatar(p)}<div class="bv-pn"><b>${esc(p.name)}</b><em>Lv. ${p.lv}</em></div><span class="bv-rtxt">Sent you a friend request!</span>
         <button class="bv-acc" data-act="fr-acc" data-i="${i}">✓ Accept</button><button class="bv-dec" data-act="fr-dec" data-i="${i}">✕ Decline</button></div>`).join('') || '<p class="bv-empty">No requests.</p>');
     el.innerHTML = `${UI.hud({ menu: true })}${back(40, 262, 'fr-back')}
-      <img class="bv-abs bv-fsign" ${abs(300, 230, 580)} src="${SO}sign_friends.png" alt="Friends" />
+      <img class="bv-abs bv-fsign" ${abs(300, 230, 580)} src="${SO}sign_friends.webp" alt="Friends" />
       <button class="bv-abs bv-ftab${list ? ' on' : ''}" ${abs(120, 500, 520)} data-act="fr-tab" data-t="list">👥 Friend List</button>
       <button class="bv-abs bv-ftab purple${list ? '' : ' on'}" ${abs(610, 500, 470)} data-act="fr-tab" data-t="req">✉ Request${N.requests.length ? `<i class="bv-badge">${N.requests.length}</i>` : ''}</button>
       <div class="bv-fpanel${list ? '' : ' rq'}"><p class="bv-fcount">${list ? `Friends: ${N.friends.length} / ${M.maxFriends}` : `Friend Requests: ${N.requests.length}`}</p><div class="bv-flist">${rows}</div>

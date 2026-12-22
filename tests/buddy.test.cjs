@@ -117,3 +117,19 @@ test('free chat lets every role except Mentor talk openly with recent history',a
   await assert.rejects(coach({role:'Friend',free:true,topic:'x',words:[],messages:messages.slice(0,1)},request),/Invalid chat/);
   await assert.rejects(coach({role:'Friend',free:true,topic:'x',words:[],messages},async()=>({ok:true,json:async()=>({message:{content:' '}})})),/unavailable/);
 });
+
+test('free chat streams the reply piece by piece and rejects a non-learner turn',async()=>{
+  const {freeStream}=require('../local.cjs');
+  const lines=['{"message":{"content":"Hi"}}\n{"message":{"con','tent":" there"}}\n','{"done":true}\n'];
+  let sent;
+  const request=async(url,init)=>{
+    sent=JSON.parse(init.body);
+    return {ok:true,body:(async function*(){for(const l of lines) yield Buffer.from(l);})()};
+  };
+  const messages=[{text:'hello',mine:true}];
+  const parts=[];
+  for await(const text of freeStream({role:'Friend',topic:'x',messages},new AbortController().signal,request)) parts.push(text);
+  assert.deepEqual(parts,['Hi',' there']);
+  assert.equal(sent.stream,true);
+  await assert.rejects(async()=>{for await(const _ of freeStream({role:'Mentor',topic:'x',messages},new AbortController().signal,request));},/Invalid chat/);
+});

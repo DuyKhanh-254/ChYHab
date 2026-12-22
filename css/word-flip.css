@@ -2,7 +2,7 @@
   --brown:#812607;
   --cream:linear-gradient(#fff6dc,#ffe3a4);
   --gold:0 3px #f59823,0 5px 9px #99390042,inset 0 0 0 2px #fff9cd;
-  --garden:url("../assets/word-flip-garden.png");
+  --garden:url("../assets/word-flip-garden.webp");
   --round-font:"Nunito","Arial Rounded MT Bold","Trebuchet MS","Segoe UI",system-ui,sans-serif;
   width:min(100vw,480px,64cqh); min-width:min(100vw,320px); max-width:none;
   height:min(100dvh,980px); max-height:none; margin:auto; padding:0; border:0;
@@ -46,7 +46,7 @@
 }
 .wf-art {
   display:block; aspect-ratio:1; width:50%; pointer-events:none;
-  background:url("../assets/word-flip-cast.png") 0 0/200% 200% no-repeat;
+  background:url("../assets/word-flip-cast.webp") 0 0/200% 200% no-repeat;
   mask-image:radial-gradient(ellipse,#000 62%,#000b 69%,transparent 76%);
 }
 .wf-sad {background-position:0 100%}

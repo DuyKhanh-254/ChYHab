@@ -4,4 +4,6 @@
   X-Content-Type-Options: nosniff
   X-Robots-Tag: noindex, nofollow
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Cache-Control: no-cache
+
+/assets/*
+  Cache-Control: public, max-age=604800

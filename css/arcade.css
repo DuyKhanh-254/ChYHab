@@ -2,7 +2,7 @@
   margin:auto; padding:0; border:none; max-width:100vw; max-height:100dvh;
   --w:min(100vw,430px,calc(100dvh * .48)); width:var(--w); height:min(100dvh,calc(var(--w) * 2.17)); container-type:size;
   color:#381875; font:800 16px/1.25 Nunito,"Segoe UI",sans-serif; text-align:center;
-  background:#242279 url(../assets/world.png) left center/200% 100% no-repeat;
+  background:#242279 url(../assets/world.webp) left center/200% 100% no-repeat;
   overflow-wrap:anywhere; overscroll-behavior:contain;
 }
 #arcade::backdrop {background:#151137ed}
@@ -12,7 +12,7 @@
 #arcade button:active:not(:disabled){transform:scale(.97)}
 #arcade button:focus-visible {outline:3px solid #20ccff}
 #arcade button:disabled {cursor:default}
-#arcade .sprite {display:block;aspect-ratio:1;width:100%;background:url(../assets/cast.png) 0 0/300% 300%;margin:auto}
+#arcade .sprite {display:block;aspect-ratio:1;width:100%;background:url(../assets/cast.webp) 0 0/300% 300%;margin:auto}
 #arcade .s1 {background-position:50% 0}
 #arcade .s2 {background-position:100% 0}
 #arcade .s3 {background-position:0 50%}

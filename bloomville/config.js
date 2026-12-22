@@ -6,12 +6,12 @@ window.BLOOMVILLE_CONFIG = {
 
   // Sáu thẻ ở màn Trò chơi. status: 'play' = vào được, 'soon' = "Sắp ra mắt".
   games: [
-    { id: 'bloomville',    name: 'Bloomville',    img: 'bloomville/assets/games/bloomville.png',    layout: 'wide', status: 'play', target: 'screen-bloomville' },
-    { id: 'sandwich_rush', name: 'Sandwich Rush', img: 'bloomville/assets/games/sandwich_rush.png', layout: 'wide', status: 'soon' },
-    { id: 'chyhab_dash',   name: 'ChYHab Dash',   img: 'bloomville/assets/games/chyhab_dash.png',   layout: 'wide', status: 'soon' },
-    { id: 'chybuddy',      name: 'ChyBuddy',      img: 'bloomville/assets/games/chybuddy.png',      layout: 'wide', status: 'play', action: 'openChyBuddy' },
-    { id: 'meteor_blast',  name: 'Meteor Blast',  img: 'bloomville/assets/games/meteor_blast.png',  layout: 'half', status: 'play', action: 'openMeteorBlast' },
-    { id: 'word_flip',     name: 'Word Flip',     img: 'bloomville/assets/games/word_flip.png',     layout: 'half', status: 'play', action: 'openMatchGameModal' }
+    { id: 'bloomville',    name: 'Bloomville',    img: 'bloomville/assets/games/bloomville.webp',    layout: 'wide', status: 'play', target: 'screen-bloomville' },
+    { id: 'sandwich_rush', name: 'Sandwich Rush', img: 'bloomville/assets/games/sandwich_rush.webp', layout: 'wide', status: 'soon' },
+    { id: 'chyhab_dash',   name: 'ChYHab Dash',   img: 'bloomville/assets/games/chyhab_dash.webp',   layout: 'wide', status: 'soon' },
+    { id: 'chybuddy',      name: 'ChyBuddy',      img: 'bloomville/assets/games/chybuddy.webp',      layout: 'wide', status: 'play', action: 'openChyBuddy' },
+    { id: 'meteor_blast',  name: 'Meteor Blast',  img: 'bloomville/assets/games/meteor_blast.webp',  layout: 'half', status: 'play', action: 'openMeteorBlast' },
+    { id: 'word_flip',     name: 'Word Flip',     img: 'bloomville/assets/games/word_flip.webp',     layout: 'half', status: 'play', action: 'openMatchGameModal' }
   ],
 
   garden: {

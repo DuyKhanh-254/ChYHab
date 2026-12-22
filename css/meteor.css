@@ -16,7 +16,7 @@
 #arcade.space .stage>.back {font-size:32px; color:#6928c3; background:var(--glass); border-radius:42%; padding:0}
 #arcade .astronaut {
   display:block; width:100%; aspect-ratio:1; position:relative;
-  background:url("../assets/meteor-expressions.png") 0 0/200% 200% no-repeat;
+  background:url("../assets/meteor-expressions.webp") 0 0/200% 200% no-repeat;
   mask-image:radial-gradient(#000 60%,transparent 75%);
 }
 #arcade .victor {background-position:100% 0}
@@ -83,7 +83,7 @@
 #arcade.playing .waiting .sprite {width:13cqw; margin:-8cqw auto -2cqw}
 #arcade.playing.blast .target::before {content:none}
 #arcade.blast .rock>.sprite {
-  background-image:url("../assets/meteor-expressions.png"); background-size:200% 200%; background-position:100% 100%;
+  background-image:url("../assets/meteor-expressions.webp"); background-size:200% 200%; background-position:100% 100%;
   animation:meteor-burst .55s cubic-bezier(.1,.85,.3,1) both;
 }
 #arcade.blast .ship::before {
@@ -204,7 +204,7 @@
 #arcade.typing .mask s {text-decoration:none; display:inline-block; width:2cqw}
 #arcade.typing .tag small {display:block; margin-top:.6cqw; font-size:3.8cqw; font-weight:900; color:#8a4fc4}
 #arcade.typing .m.locked .tag {border-color:#7ef0ff; box-shadow:0 0 18px 4px #26e3ff,0 3px 4px #3a1b80}
-#arcade.typing .m.boom>.sprite {background-image:url("../assets/meteor-expressions.png"); background-size:200% 200%; background-position:100% 100%; animation:meteor-burst .55s cubic-bezier(.1,.85,.3,1) both}
+#arcade.typing .m.boom>.sprite {background-image:url("../assets/meteor-expressions.webp"); background-size:200% 200%; background-position:100% 100%; animation:meteor-burst .55s cubic-bezier(.1,.85,.3,1) both}
 #arcade.typing .m.boom .tag {opacity:0; transition:opacity .15s}
 #arcade.typing .beam {position:absolute; z-index:1; width:7px; margin-left:-3.5px; transform-origin:bottom center; opacity:0; pointer-events:none;
   background:linear-gradient(#fff,#6ff6ff); border-radius:4px; box-shadow:0 0 8px 3px #43e4ff,0 0 16px 5px #7aa8ff}

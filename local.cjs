@@ -21,19 +21,38 @@ const personas={
   Classmate:'You are ChyChy, the learner’s classmate chatting after class. Talk naturally about school and life, share your own view, and sometimes ask a question back.',
   Work:'You are ChyChy, a friendly colleague having a relaxed chat. Be natural and polite, share your own view, and sometimes ask a question back.'
 };
-// Open conversation (every role except Mentor): talk freely about the topic and anything the learner brings up.
-async function freeChat({role,topic,messages},request=fetch) {
+function freeRequest({role,topic,messages},stream,signal=AbortSignal.timeout(60000)) {
   const system=personas[role]+' The starting topic is “'+topic+'”, but follow wherever the learner goes. Use simple, natural English like real text messages, 1 to 3 short sentences. '+
     'Never correct, grade or teach unless asked. Do not give instructions or ask the learner to use certain words. Stay school-safe and non-romantic, refuse unsafe topics kindly, and never ask for private details. Reply with the message only.';
-  const reply=await request('http://127.0.0.1:11434/api/chat',{
-    method:'POST',redirect:'error',signal:AbortSignal.timeout(60000),
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({model:'qwen3.5:2b',stream:false,think:false,options:{num_predict:120,num_ctx:2048,temperature:0.8},
-      messages:[{role:'system',content:system},...messages.slice(-12).map(m=>({role:m.mine?'user':'assistant',content:m.text}))]})
-  });
+  return {redirect:'error',method:'POST',signal,headers:{'Content-Type':'application/json'},
+    // keep_alive holds the model in memory so the next message does not pay the load time again.
+    body:JSON.stringify({model:'qwen3.5:2b',stream,think:false,keep_alive:'30m',options:{num_predict:120,num_ctx:2048,temperature:0.8},
+      messages:[{role:'system',content:system},...messages.slice(-12).map(m=>({role:m.mine?'user':'assistant',content:m.text}))]})};
+}
+const OLLAMA='http://127.0.0.1:11434/api/chat';
+// Open conversation (every role except Mentor): talk freely about the topic and anything the learner brings up.
+async function freeChat(body,request=fetch) {
+  const reply=await request(OLLAMA,freeRequest(body,false));
   const text=(await reply.json()).message?.content?.trim();
   if(!reply.ok||!text) throw Error('Local model unavailable');
   return {text};
+}
+// Same chat, but yields each piece of text as the model produces it so the learner can start reading at once.
+async function* freeStream(body,signal,request=fetch) {
+  if(!personas[body.role] || !body.messages?.at(-1)?.mine) throw Error('Invalid chat');
+  const reply=await request(OLLAMA,freeRequest(body,true,AbortSignal.any([signal,AbortSignal.timeout(60000)])));
+  if(!reply.ok||!reply.body) throw Error('Local model unavailable');
+  const decoder=new TextDecoder();
+  let pending='';
+  for await(const chunk of reply.body) {
+    pending+=decoder.decode(chunk,{stream:true});
+    for(let end;(end=pending.indexOf('\n'))>=0;) {
+      const line=pending.slice(0,end).trim();
+      pending=pending.slice(end+1);
+      const text=line&&JSON.parse(line).message?.content;
+      if(text) yield text;
+    }
+  }
 }
 async function coach({role,topic,words,messages,free},request=fetch) {
   if(free) {
@@ -51,7 +70,7 @@ async function coach({role,topic,words,messages,free},request=fetch) {
   const reply=await request('http://127.0.0.1:11434/api/chat',{
     method:'POST',redirect:'error',signal:AbortSignal.timeout(60000),
     headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({model:'qwen3.5:2b',stream:false,think:false,options:{num_predict:100,num_ctx:2048,temperature:practice?0:0.5},
+    body:JSON.stringify({model:'qwen3.5:2b',stream:false,think:false,keep_alive:'30m',options:{num_predict:100,num_ctx:2048,temperature:practice?0:0.5},
       messages:[{role:'system',content:system},...turns]})
   });
   const text=(await reply.json()).message?.content?.trim();
@@ -88,13 +107,31 @@ if(require.main===module) http.createServer(async(req,res)=>{
       }
       if(url.pathname==='/duel') return send(200,duel(body));
       if(url.pathname==='/coach') return send(200,await coach(body));
+      if(url.pathname==='/coach-stream') {
+        const stop=new AbortController();
+        res.on('close',()=>stop.abort());
+        let started=false;
+        try {
+          for await(const text of freeStream(body,stop.signal)) {
+            if(!started) {res.writeHead(200,{'Content-Type':'application/x-ndjson','X-Accel-Buffering':'no'});started=true;}
+            res.write(JSON.stringify({t:text})+'\n');
+          }
+          if(!started) return send(502,{});
+          return res.end('{"done":true}\n');
+        } catch {
+          if(!started) return send(502,{});
+          return res.end('{"error":true}\n');
+        }
+      }
       return send(404,{});
     }
     const name=url.pathname==='/'?'index.html':decodeURIComponent(url.pathname.slice(1));
     const type=types[path.extname(name)];
     if(!type||name.includes('..')||! /^(index\.html|(js|css|assets|bloomville)\/[\w./ -]+)$/.test(name)) return send(404,{});
     const file=await fs.promises.readFile(path.join(__dirname,name));
-    res.writeHead(200,{'Content-Type':type});res.end(file);
+    // Images and fonts rarely change: let the browser reuse them for a day. Code stays uncached.
+    const still=/\.(webp|png|jpe?g|svg|woff2)$/.test(name);
+    res.writeHead(200,{'Content-Type':type,...(still&&{'Cache-Control':'public, max-age=86400'})});res.end(file);
   } catch(err) {send(400,{error:err.message==='No shared words'?err.message:'Unavailable'});}
 }).listen(port,'127.0.0.1');
-module.exports={duel,coach};
+module.exports={duel,coach,freeStream};

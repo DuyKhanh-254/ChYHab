@@ -494,7 +494,7 @@ function renderHomeLeaderboard(scope) {
     html += `
       <div class="bxh-user-row user-highlight-row" onclick="showScreen('screen-profile')">
         <div class="bxh-user-rank-box">${data.userRank}</div>
-        <div class="bxh-avatar-circle"><img src="assets/3d_icons/avatar_chy_3d.png?v=10" alt="Hương Giang" /></div>
+        <div class="bxh-avatar-circle"><img src="assets/3d_icons/avatar_chy_3d.webp?v=10" alt="Hương Giang" /></div>
         <span class="bxh-username"><strong>Bạn · Hương Giang</strong></span>
         <span class="bxh-score">${appState.xp.toLocaleString('vi-VN')} XP</span>
       </div>
@@ -635,7 +635,7 @@ function syncVocabScreens() {
     b.classList.toggle('bookmarked', isSaved);
     const img = b.querySelector('img');
     if (img && img.src.includes('action_bookmark')) {
-      img.src = isSaved ? 'assets/icons/action_bookmark_filled.png' : 'assets/icons/action_bookmark.png';
+      img.src = isSaved ? 'assets/icons/action_bookmark_filled.png' : 'assets/icons/action_bookmark.webp';
     }
   });
 

@@ -14,7 +14,7 @@ for(const name of ['js/game-pool.js','js/practice.js','js/word-flip.js','css/pra
   'js/game-rewards.js','js/flip-rules.js','js/flip-online.js','js/word-flip-game.js','css/word-flip.css']) {
   files.set(path.basename(name),fs.readFileSync(path.join(root,name)));
 }
-for(const name of ['assets/word-flip-cast.png','assets/word-flip-garden.png','assets/nunito-OFL.txt',
+for(const name of ['assets/word-flip-cast.webp','assets/word-flip-garden.webp','assets/nunito-OFL.txt',
   'assets/nunito-latin-wght-normal.woff2','assets/nunito-vietnamese-wght-normal.woff2']) {
   files.set(name,fs.readFileSync(path.join(root,name)));
 }

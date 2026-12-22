@@ -16,7 +16,7 @@ const CORE_ASSETS = [
   './js/app.js',
   './assets/logo.svg',
   './assets/mascots/chy_waving.png',
-  './assets/mascots/chy_reading.png',
+  './assets/mascots/chy_reading.webp',
   './assets/mascots/chy_winner.png'
 ];
 

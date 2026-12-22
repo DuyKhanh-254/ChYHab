@@ -10,7 +10,7 @@ const files=new Map();
 for(const name of ['index.html','demo.js','demo.css','sprout.svg','_headers']) {
   files.set(name,fs.readFileSync(path.join(__dirname,name)));
 }
-for(const name of ['assets/cast.png','assets/world.png','css/practice.css','css/arcade.css','css/buddy.css',
+for(const name of ['assets/cast.webp','assets/world.webp','css/practice.css','css/arcade.css','css/buddy.css',
   'js/game-pool.js','js/practice.js','js/buddy-feedback.js','js/buddy.js']) {
   files.set(name,fs.readFileSync(path.join(root,name)));
 }

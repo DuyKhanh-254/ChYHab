@@ -23,10 +23,10 @@ for(const name of [
   'js/buddy-feedback.js','js/buddy.js',
   'css/arcade.css','css/meteor.css','css/buddy.css','css/word-flip.css','css/game-font.css',
   'css/practice.css','css/wallet.css',
-  'assets/word-flip-cast.png','assets/word-flip-garden.png','assets/world.png','assets/cast.png',
-  'assets/meteor-expressions.png','assets/nunito-OFL.txt','assets/nunito-latin-wght-normal.woff2',
+  'assets/word-flip-cast.webp','assets/word-flip-garden.webp','assets/world.webp','assets/cast.webp',
+  'assets/meteor-expressions.webp','assets/nunito-OFL.txt','assets/nunito-latin-wght-normal.woff2',
   'assets/nunito-vietnamese-wght-normal.woff2','assets/mascots/chy_waving.png',
-  'assets/mascots/pear_friend.png','assets/mascots/orange_friend.png'
+  'assets/mascots/pear_friend.webp','assets/mascots/orange_friend.webp'
 ]) add(name,path.join(root,name));
 files.set('words.js',`window.CHYHAB_VOCAB=${JSON.stringify(vocab)};\nwindow.CHYHAB_SHOP_ITEMS=${JSON.stringify(shop)};\n`);
 fs.mkdirSync(out,{recursive:true});
