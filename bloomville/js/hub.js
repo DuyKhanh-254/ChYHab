@@ -17,6 +17,10 @@
     el.innerHTML = wide + `<div class="bv-row">${half}</div>`;
   }
 
+  // Game entries handled by the main app's own game dialogs.
+  window.openMeteorBlast = () => Practice.meteor();
+  window.openChyBuddy = () => Practice.buddy();
+
   function openGame(id) {
     const g = window.BLOOMVILLE_CONFIG.games.find(x => x.id === id);
     if (!g) return;

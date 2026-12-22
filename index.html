@@ -14,10 +14,14 @@
   <link rel="stylesheet" href="css/screens.css" />
   <link rel="stylesheet" href="css/extra.css?v=33" />
   <link rel="stylesheet" href="css/upgrade.css?v=5" />
-  <link rel="stylesheet" href="bloomville/meteor/meteor.css?v=1" />
+  <link rel="stylesheet" href="css/game-font.css">
+  <link rel="stylesheet" href="css/practice.css">
+  <link rel="stylesheet" href="css/arcade.css">
+  <link rel="stylesheet" href="css/meteor.css">
+  <link rel="stylesheet" href="css/word-flip.css">
+  <link rel="stylesheet" href="css/wallet.css">
+  <link rel="stylesheet" href="css/buddy.css">
   <link rel="stylesheet" href="bloomville/css/bloomville.css?v=18" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -282,17 +286,9 @@
               <img src="assets/mascots/chy_waving.png" alt="ChY" />
             </div>
             <h2>Chào mừng bạn trở lại!</h2>
-            <div class="form-group">
-              <input type="text" placeholder="Email hoặc tên đăng nhập" class="inp" value="huonggiang@student.edu.vn" />
-            </div>
-            <div class="form-group">
-              <input type="password" placeholder="Mật khẩu" class="inp" value="••••••••" />
-            </div>
-            <button class="btn-primary btn-block" onclick="showScreen('screen-home')">Đăng nhập</button>
-            <div class="login-divider"><span>hoặc tiếp tục với</span></div>
-            <button class="btn-social" onclick="showScreen('screen-home')"><span>🌐</span> Tài khoản Google Sinh viên</button>
-            <button class="btn-social" onclick="showScreen('screen-home')"><span>🎓</span> Cổng thông tin trường Đại học</button>
-            <p class="login-footer">Chưa có tài khoản? <a href="#" onclick="event.preventDefault(); showScreen('screen-onboard-1')">Đăng ký miễn phí</a></p>
+            <p>Ví thử ẩn danh chỉ dùng mã ghép máy hoặc mã khôi phục. Không nhập thông tin trường học.</p>
+            <button class="btn-primary btn-block" onclick="ChyWallet.open(null, () => showScreen('screen-games'))">Mở ví xu thử</button>
+            <button class="btn-social" onclick="showScreen('screen-home')">Tiếp tục với dữ liệu mẫu</button>
           </div>
         </article>
 
@@ -2697,9 +2693,10 @@
           <div class="app-layout">
             <header class="screen-header">
               <h2>🛍️ Cửa hàng</h2>
-              <div class="shop-coins"><span class="live-coins-display">🪙 2,400 xu</span></div>
+              <button class="shop-coins cw-open" aria-label="Mở ví xu" onclick="ChyWallet.open()"><span class="live-coins-display">🪙 Ví xu</span></button>
             </header>
             <div class="screen-scroll">
+              <button class="cw-open wallet-entry" onclick="ChyWallet.open()">Tạo hoặc ghép ví xu thử</button>
               <div class="shop-tabs">
                 <button class="shop-tab active" onclick="filterShopCategory('all', this)">Tất cả</button>
                 <button class="shop-tab" onclick="filterShopCategory('mascot', this)">Linh vật</button>
@@ -3197,7 +3194,7 @@
         <div class="modal-sheet">
           <div class="sheet-handle"></div>
           <div class="modal-header">
-            <h3>🧩 Ghép đôi Từ &amp; Nghĩa</h3>
+            <h3>🧩 Word Flip</h3>
             <button class="modal-close-btn" onclick="closeModal('modal-match-game')">✕</button>
           </div>
           <div class="modal-body">
@@ -3265,10 +3262,26 @@
   </main> <!-- /#app-container -->
 
   <script src="js/data.js?v=1"></script>
+  <dialog id="practice" aria-labelledby="practice-title">
+    <header><h2 id="practice-title"></h2><button aria-label="Đóng" onclick="this.closest('dialog').close()">✕</button></header>
+    <section></section>
+  </dialog>
+  <script src="js/game-pool.js"></script>
+  <script src="js/word-flip.js"></script>
+  <dialog id="word-flip" aria-label="Word Flip" lang="en"></dialog>
+  <script src="js/game-rewards.js"></script>
+  <script src="js/wallet.js"></script>
+  <script src="js/flip-rules.js"></script>
+  <script src="js/flip-online.js"></script>
+  <script src="js/word-flip-game.js"></script>
   <script src="js/app.js?v=10"></script>
+  <dialog id="arcade" aria-label="ChYHab" lang="en"></dialog>
+  <script src="js/arcade.js"></script>
+  <script src="js/buddy-feedback.js"></script>
+  <script src="js/buddy-local.js"></script>
+  <script src="js/buddy.js"></script>
+  <script src="js/practice.js"></script>
   <script src="bloomville/config.js?v=1"></script>
-  <script src="bloomville/meteor/game-pool.js?v=1"></script>
-  <script src="bloomville/meteor/meteor.js?v=2"></script>
   <script src="bloomville/js/hub.js?v=1"></script>
   <script src="bloomville/js/state.js?v=3"></script>
   <script src="bloomville/js/garden.js?v=6"></script>

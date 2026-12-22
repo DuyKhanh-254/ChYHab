@@ -95,7 +95,8 @@ function saveState() {
 
 function addReward(xpDelta, coinsDelta, minutesDelta = 0) {
   appState.xp += xpDelta;
-  appState.coins += coinsDelta;
+  // Never convert a local/sample reward into an account transaction.
+  if (!window.ChyWallet?.active) appState.coins += coinsDelta;
   if (minutesDelta > 0) {
     appState.dailyMinutes = Math.min(appState.dailyGoal * 3, appState.dailyMinutes + minutesDelta);
   }
@@ -144,7 +145,7 @@ function showScreen(targetId) {
   // Contextual screen refresh hooks
   if (targetId === 'screen-grammar') renderGrammarRoadmap();
   if (targetId === 'screen-shop') renderShopItems(currentShopCategory);
-  if (targetId === 'screen-games') renderGarden();
+  if (targetId === 'screen-games') { renderGarden(); Practice.refresh(); }
   if (targetId === 'screen-ai-roleplay') initRoleplayScreen();
   if (targetId === 'screen-reading') renderReadingScreen();
   if (targetId === 'screen-practice-flashcard' ||
@@ -421,9 +422,13 @@ function syncUIWithState() {
   if (pVocab) pVocab.textContent = appState.vocabLearned.toLocaleString('vi-VN');
   if (pDone) pDone.textContent = appState.exercisesDone;
 
-  // Coins across Shop & Garden
+  const wallet = window.ChyWallet;
   document.querySelectorAll('.live-coins-display').forEach(el => {
-    el.textContent = `🪙 ${appState.coins.toLocaleString('vi-VN')} xu`;
+    const coins = wallet?.active ? wallet.balance : appState.coins;
+    el.textContent = '✪ ' + coins.toLocaleString('vi-VN') + (wallet?.active ? ' xu' : ' mẫu');
+  });
+  document.querySelectorAll('.wallet-entry').forEach(el => {
+    el.textContent = wallet?.active ? 'Ví xu · Cửa hàng và lịch sử' : 'Tạo hoặc ghép ví xu thử';
   });
 
   // Study Grammar tile subtitle
@@ -771,6 +776,7 @@ function nextCard(type) {
   if (type === 'correct' && v) {
     playSound('correct');
     appState.srsDue = appState.srsDue.filter(id => id !== v.id);
+    Practice.remember(v.id);
     appState.vocabLearned += 1;
     addReward(15, 10, 1);
     showXpToast(`+15 XP · Đã nhớ "${v.word}"!`);
@@ -1951,6 +1957,7 @@ function openSrsReviewModal() {
 }
 
 function markSrsWordDone(wordId) {
+  Practice.remember(wordId);
   appState.srsDue = appState.srsDue.filter(id => id !== wordId);
   addReward(15, 10, 1);
   playSound('correct');
@@ -1970,19 +1977,38 @@ const GARDEN_STAGES = [
 ];
 
 function renderGarden() {
-  const stage = GARDEN_STAGES[Math.min(appState.gardenLevel - 1, GARDEN_STAGES.length - 1)];
+  const signed = window.ChyWallet?.active;
+  const garden = signed ? ChyWallet.garden() :
+    {level:appState.gardenLevel, growth:appState.gardenGrowth, water:appState.gardenWater};
+  const stage = GARDEN_STAGES[Math.min(garden.level - 1, GARDEN_STAGES.length - 1)];
+  const title = document.getElementById('garden-stage-title');
+  if (title) title.textContent = signed ? 'Vườn của bạn · 🌸 ' + garden.flowers + ' bông' : 'Khu vườn học tập của Giang';
   const lvlBadge = document.getElementById('garden-level-badge');
   const waterBadge = document.getElementById('garden-water-count');
   const emojiEl = document.getElementById('garden-plant-emoji');
   const barEl = document.getElementById('garden-growth-bar');
 
-  if (lvlBadge) lvlBadge.textContent = `Cấp ${appState.gardenLevel} · ${stage.title}`;
-  if (waterBadge) waterBadge.textContent = `💧 ${appState.gardenWater} bình nước`;
+  if (lvlBadge) lvlBadge.textContent = `Cấp ${garden.level} · ${stage.title}`;
+  if (waterBadge) waterBadge.textContent = `💧 ${garden.water} bình nước`;
   if (emojiEl) emojiEl.textContent = stage.emoji;
-  if (barEl) barEl.style.width = `${appState.gardenGrowth}%`;
+  if (barEl) barEl.style.width = `${garden.growth}%`;
 }
 
-function waterGardenPlant() {
+async function waterGardenPlant() {
+  if (window.ChyWallet?.active) {
+    const button = document.querySelector('.btn-water-plant');
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+      await ChyWallet.water();
+      showXpToast('💧 Đã tưới một bình nước!');
+    } catch (error) {
+      openInAppDialog('💧', 'Tưới cây', ChyWallet.errorText(error));
+    } finally {
+      button.disabled = false;
+    }
+    return;
+  }
   if (appState.gardenLevel >= GARDEN_STAGES.length && appState.gardenGrowth >= 100) {
     showXpToast('🌸 Khu vườn đã đạt cấp tối đa (Cấp 5)!');
     playSound('correct');
@@ -2016,71 +2042,27 @@ function waterGardenPlant() {
 }
 
 // Playable Match-Pairs Mini-game
-let matchSelected = null;
-let matchMatchedCount = 0;
-
 function openMatchGameModal() {
-  initMatchGame();
-  openModal('modal-match-game');
+  WordFlip.start({sound:playSound, quick:() => {
+    initMatchGame();
+    openModal('modal-match-game');
+  }});
 }
 
 function initMatchGame() {
-  const bank = window.CHYHAB_VOCAB || [];
-  const chosen = [...bank].sort(() => Math.random() - 0.5).slice(0, 4);
-  matchSelected = null;
-  matchMatchedCount = 0;
-
-  const tiles = [];
-  chosen.forEach(w => {
-    tiles.push({ id: w.id, side: 'en', label: w.word });
-    tiles.push({ id: w.id, side: 'vi', label: w.meaning });
-  });
-  tiles.sort(() => Math.random() - 0.5);
-
-  document.getElementById('match-game-status').textContent = 'Chọn cặp từ tiếng Anh và nghĩa tiếng Việt tương ứng (0/4 cặp):';
-  document.getElementById('match-game-grid').innerHTML = tiles.map((t, i) => `
-    <button class="match-tile" data-id="${t.id}" data-side="${t.side}" onclick="handleMatchTileClick(this)">${t.label}</button>
-  `).join('');
-}
-
-function handleMatchTileClick(btn) {
-  if (btn.classList.contains('matched') || btn === matchSelected) return;
-
-  if (!matchSelected) {
-    matchSelected = btn;
-    btn.classList.add('selected');
-    playSound('pop');
-    return;
+  if (window.ChyWallet?.active) {
+    return playAccountQuick(Practice.pool(), playSound, () => {
+      addReward(30, 0, 1);
+      showXpToast('+30 XP trên máy 🧩');
+    });
   }
-
-  const first = matchSelected;
-  matchSelected = null;
-
-  if (first.dataset.id === btn.dataset.id && first.dataset.side !== btn.dataset.side) {
-    first.classList.remove('selected');
-    first.classList.add('matched');
-    btn.classList.add('matched');
-    matchMatchedCount += 1;
-    playSound('correct');
-    document.getElementById('match-game-status').textContent = `Tuyệt vời! Đã ghép đúng ${matchMatchedCount}/4 cặp:`;
-
-    if (matchMatchedCount === 4) {
-      addReward(30, 20, 1);
-      appState.gardenWater += 1;
-      saveState();
-      renderGarden();
-      showXpToast('+30 XP & +1 Bình nước Khu vườn! 🧩');
-    }
-  } else {
-    first.classList.remove('selected');
-    first.classList.add('wrong-flash');
-    btn.classList.add('wrong-flash');
-    playSound('wrong');
-    setTimeout(() => {
-      first.classList.remove('wrong-flash');
-      btn.classList.remove('wrong-flash');
-    }, 450);
-  }
+  renderWordFlip(Practice.pool(), () => {
+    addReward(30, 20, 1);
+    appState.gardenWater += 1;
+    saveState();
+    renderGarden();
+    showXpToast('+30 XP & +1 Bình nước Khu vườn! 🧩');
+  }, playSound);
 }
 
 // =============================================
@@ -2098,13 +2080,17 @@ function filterShopCategory(cat, btn) {
 
 function renderShopItems(category) {
   const grid = document.getElementById('shop-grid');
-  const items = window.CHYHAB_SHOP_ITEMS || [];
+  const signed = window.ChyWallet?.active;
+  const items = (window.CHYHAB_SHOP_ITEMS || []).filter(item => !signed || ChyWallet.shop.some(x => x.id === item.id));
+  const tab = document.querySelector('.shop-tab[onclick*="streak"]');
+  if (tab) tab.hidden = !!signed;
+  if (signed && category === 'streak') category = 'all';
   if (!grid) return;
 
   const filtered = category === 'all' ? items : items.filter(i => i.category === category);
   grid.innerHTML = filtered.map(item => {
     const isConsumable = item.category === 'item';
-    const isOwned = !isConsumable && appState.ownedShopItems.includes(item.id);
+    const isOwned = !isConsumable && (signed ? ChyWallet.units(item.id)>0 : appState.ownedShopItems.includes(item.id));
     const media = item.img
       ? `<img src="${item.img}" alt="${item.name}" />`
       : `<div class="shop-placeholder">${item.emoji}</div>`;
@@ -2122,6 +2108,10 @@ function renderShopItems(category) {
 }
 
 function buyShopItem(itemId) {
+  if (window.ChyWallet?.active) {
+    if (ChyWallet.units(itemId) && itemId !== 'water_drop') return ChyWallet.open('shop');
+    return ChyWallet.open('buy', itemId);
+  }
   const item = (window.CHYHAB_SHOP_ITEMS || []).find(i => i.id === itemId);
   if (!item) return;
 
@@ -3282,6 +3272,12 @@ function toggleDarkMode(forceVal) {
 // =============================================
 // 16. INITIALIZATION & KEYBOARD SHORTCUTS
 // =============================================
+window.addEventListener('walletchange', () => {
+  syncUIWithState();
+  renderGarden();
+  renderShopItems(currentShopCategory);
+});
+
 document.addEventListener('DOMContentLoaded', () => {
   if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
 
