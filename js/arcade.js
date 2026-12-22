@@ -362,7 +362,11 @@ const Arcade = (() => {
     };
   }
   // ===== Typing mode (Single, no wallet): meteors fall, type the English word to blast them =====
-  const typingRules={waves:5,hearts:5,freezeMs:5000,maxFreeze:3,wordsPerGame:30};
+  const typingRules={waves:5,hearts:5,freezeMs:5000,maxFreeze:3,wordsPerGame:30,
+    // Pacing: ms between meteors (shrinks each wave down to gapMin) and how many may be on screen at once.
+    gap:4200,gapStep:300,gapMin:2800,onScreen:[2,2,3,3,3],
+    // One multiple-choice meteor per this many words; the rest are typed.
+    quizEvery:6};
   let stopTyping;
   screen.addEventListener('close',()=>stopTyping?.());
   function clozeKeep(word) {
@@ -373,19 +377,40 @@ const Arcade = (() => {
     if(letters.length>=8) {keep.add(letters[1]);keep.add(letters.at(-2));}
     return keep;
   }
+  function quizOptions(entry,pool,dir) {
+    // Up to four answers; skip words that share a spelling or a meaning with one already listed.
+    const list=[entry];
+    for(const w of shuffled(pool)) {
+      if(list.length===4) break;
+      if(!list.some(x=>x.word.toLowerCase()===w.word.toLowerCase()||x.meaning.toLowerCase()===w.meaning.toLowerCase())) list.push(w);
+    }
+    return shuffled(list).map(w=>({text:dir==='en'?w.meaning:w.word,right:w===entry}));
+  }
   function typing() {
     const rules=typingRules;
-    const words=Practice.pool().slice(0,Math.min(rules.wordsPerGame,Practice.pool().length));
+    const pool=Practice.pool();
+    const words=pool.slice(0,rules.wordsPerGame);
     const total=words.length;
     const waveCount=Math.min(rules.waves,total), per=Math.ceil(total/waveCount);
-    const chunks=Array.from({length:waveCount},(_,i)=>words.slice(i*per,(i+1)*per)).filter(c=>c.length);
+    const chunks=Array.from({length:waveCount},(_,i)=>words.slice(i*per,(i+1)*per).map(entry=>({entry}))).filter(c=>c.length);
+    // Mix in a few quizzes, never as the first meteor of a wave, alternating English→Vietnamese and Vietnamese→English.
+    let dir=Math.random()<.5?'en':'vi';
+    chunks.forEach(chunk=>{
+      const spots=shuffled(chunk.slice(1)).slice(0,Math.round(chunk.length/rules.quizEvery));
+      spots.forEach(item=>{
+        const options=quizOptions(item.entry,pool,dir);
+        if(options.length<3) return;
+        item.dir=dir;item.options=options;dir=dir==='en'?'vi':'en';
+      });
+    });
     let wave=-1,hearts=rules.hearts,combo=0,score=0,hits=0,freeze=1,frozenUntil=0;
-    let meteors=[],pending=[],nextSpawn=0,over=false,raf=0,lastT=0,bannerUntil=0,typed='';
+    let meteors=[],pending=[],nextSpawn=0,over=false,raf=0,lastT=0,bannerUntil=0,typed='',quiz=null;
     const missed=[];
     view('space typing',`<div class="tg">
       <div class="tg-hud"><b class="wave"></b><span class="hearts"></span><span class="combo"></span><b class="pts"></b></div>
       <div class="field"><div class="ice"></div><div class="beam"></div><div class="banner" role="status"></div>
         <div class="ship">${sprite(0)}</div></div>
+      <div class="quiz" role="group" aria-label="Choose the answer" hidden></div>
       <form class="bar" autocomplete="off">
         <button type="button" class="quit" aria-label="Exit game">✕</button>
         <input aria-label="Type the word" placeholder="Typing" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="40">
@@ -393,7 +418,7 @@ const Arcade = (() => {
         <button type="button" class="say" aria-label="Hear the word">🔊</button>
       </form></div>`,null);
     const tg=find('.tg'),field=find('.field'),ship=find('.ship'),beam=find('.beam'),banner=find('.banner');
-    const input=find('.bar input'),freezeBtn=find('.freeze'),sayBtn=find('.say');
+    const input=find('.bar input'),freezeBtn=find('.freeze'),sayBtn=find('.say'),panel=find('.quiz');
     if(!('speechSynthesis' in window)) sayBtn.hidden=true;
     // The on-screen keyboard shrinks the visual viewport on phones. Keep the typing bar above it.
     const vv=window.visualViewport;
@@ -414,6 +439,7 @@ const Arcade = (() => {
     };
     const norm=text=>text.toLowerCase().replace(/\s+/g,' ');
     function render(m,target) {
+      if(m.quiz) return;
       const keep=m.keep,typedHere=target?typed.length:0;
       m.el.querySelector('.mask').innerHTML=[...m.entry.word.toLowerCase()].map((c,i)=>{
         if(!/[a-z]/i.test(c)) return c===' '?'<s> </s>':escape(c);
@@ -431,12 +457,13 @@ const Arcade = (() => {
       meteors.forEach(m=>render(m,m===target));
     }
     const lanes=[27,50,73];
-    function spawn(entry,t) {
+    function spawn(item) {
+      const {entry}=item;
       const el=document.createElement('div');
       el.className='m';
       const crowded=lane=>meteors.some(m=>m.lane===lane&&m.y<.38);
       const free=lanes.map((_,i)=>i).filter(i=>!crowded(i));
-      const lane=(free.length?free:[0,1,2])[Math.floor(Math.random()*(free.length||3))];
+      const lane=item.options?1:(free.length?free:[0,1,2])[Math.floor(Math.random()*(free.length||3))];
       el.style.left=lanes[lane]+'%';
       el.innerHTML=sprite(2)+'<div class="tag"><div class="mask"></div><small></small></div>';
       el.querySelector('small').textContent=entry.meaning;
@@ -444,8 +471,47 @@ const Arcade = (() => {
       // Seconds to reach the ground: longer words and early waves give more time.
       const dur=Math.max(5.5,11.5-wave*1.2+entry.word.length*.24);
       const m={entry,word:norm(entry.word),el,lane,y:-.25,dur,keep:clozeKeep(entry.word.toLowerCase())};
+      if(item.options) {
+        m.quiz=true;m.dur=Math.max(9,13-wave*.8);
+        el.classList.add('ask');
+        el.querySelector('.mask').textContent=item.dir==='en'?entry.word:entry.meaning;
+        el.querySelector('small').textContent=item.dir==='en'?'Pick the meaning':'Pick the English word';
+      }
       meteors.push(m);render(m,false);
+      if(item.options) ask(m,item);
     }
+    function ask(m,item) {
+      quiz={m,until:0};
+      typed='';input.value='';input.classList.remove('bad');input.placeholder='Tap or press 1–'+item.options.length;
+      // Hearing the word would give away the answer when the question is in Vietnamese.
+      sayBtn.disabled=item.dir==='vi';
+      panel.replaceChildren(...item.options.map((o,i)=>{
+        const b=document.createElement('button'),n=document.createElement('b');
+        b.type='button';n.textContent=i+1;b.append(n,o.text);
+        if(o.right) b.dataset.right='';
+        // Keep the text box focused so the phone keyboard does not close and reopen.
+        b.onpointerdown=e=>e.preventDefault();
+        b.onclick=()=>{
+          if(over||!quiz||quiz.until) return;
+          if(!o.right) b.className='wrong';
+          (o.right?fire:miss)(m);
+        };
+        return b;
+      }));
+      panel.hidden=false;fit();
+    }
+    function settle(m) {
+      // Show the right answer briefly before the next meteor.
+      if(quiz?.m!==m) return;
+      quiz.until=performance.now()+(panel.querySelector('.wrong')||m.y>=1?1600:800);
+      panel.querySelectorAll('button').forEach(b=>{b.disabled=true;if('right' in b.dataset) b.className='right';});
+    }
+    function endQuiz() {
+      quiz=null;panel.hidden=true;panel.replaceChildren();
+      input.placeholder='Typing';sayBtn.disabled=false;fit();
+    }
+    // Do not leave a fast learner waiting on an empty field.
+    const hurry=()=>{if(!meteors.length) nextSpawn=Math.min(nextSpawn,performance.now()+900);};
     function pop(x,y,text,cls='') {
       const p=document.createElement('span');
       p.className='pop '+cls;p.textContent=text;p.style.left=x+'px';p.style.top=y+'px';
@@ -466,7 +532,7 @@ const Arcade = (() => {
       combo++;hits++;
       const gain=10+Math.min(combo-1,9)*2;score+=gain;
       pop(x2,y2-20,'+'+gain);
-      typed='';input.value='';refresh();hud();
+      typed='';input.value='';settle(m);hurry();refresh();hud();
     }
     function miss(m) {
       meteors=meteors.filter(x=>x!==m);
@@ -475,7 +541,7 @@ const Arcade = (() => {
       hearts--;combo=0;missed.push(m.entry);
       pop(Math.min(Math.max(x,70),field.clientWidth-70),y-30,m.entry.word+' · '+m.entry.meaning,'miss');
       field.classList.add('hit');setTimeout(()=>field.classList.remove('hit'),450);
-      refresh();hud();
+      settle(m);hurry();refresh();hud();
       if(hearts<=0) finish(false);
     }
     function showWave(t) {
@@ -504,21 +570,29 @@ const Arcade = (() => {
       raf=requestAnimationFrame(frame);
       const dt=Math.min(.05,(t-(lastT||t))/1000);lastT=t;
       if(t<bannerUntil) return;
+      if(quiz?.until&&t>=quiz.until) endQuiz();
       const frozen=t<frozenUntil;
       field.classList.toggle('frozen',frozen);
       if(!frozen) {
-        if(pending.length&&t>=nextSpawn) {
-          spawn(pending.shift(),t);
-          nextSpawn=t+Math.max(1300,2700-wave*280);
+        // A quiz waits for a clear field and has it to itself.
+        const room=pending[0]?.options?1:rules.onScreen[Math.min(wave,rules.onScreen.length-1)];
+        if(pending.length&&!quiz&&t>=nextSpawn&&meteors.length<room) {
+          spawn(pending.shift());
+          nextSpawn=t+Math.max(rules.gapMin,rules.gap-wave*rules.gapStep);
         }
         meteors.forEach(m=>m.y+=dt/m.dur);
       }
       const travel=field.clientHeight-ship.offsetHeight*.82-(meteors[0]?.el.offsetHeight||0);
       meteors.forEach(m=>m.el.style.transform='translateY('+(m.y*travel)+'px)');
       meteors.filter(m=>m.y>=1).forEach(miss);
-      if(!over&&!pending.length&&!meteors.length) nextWave(t);
+      if(!over&&!quiz&&!pending.length&&!meteors.length) nextWave(t);
     }
     input.addEventListener('input',()=>{
+      if(quiz) {
+        const n=input.value.trim();input.value='';
+        if(/^[1-4]$/.test(n)) panel.children[n-1]?.click();
+        return;
+      }
       typed=input.value;
       const hit=meteors.filter(m=>m.word===norm(typed).trim());
       if(hit.length) return fire(lowest(hit));

@@ -222,6 +222,16 @@
 #arcade.typing .field.frozen .ice {opacity:1}
 #arcade.typing .field.frozen .m {filter:saturate(.7) brightness(1.15) hue-rotate(-20deg)}
 #arcade.typing .field.hit {animation:shake .2s 2}
+/* Occasional multiple-choice meteor: answers sit just above the typing bar. */
+#arcade.typing .m.ask {width:64cqw; margin-left:-32cqw}
+#arcade.typing .m.ask .mask {letter-spacing:0}
+#arcade.typing .quiz {display:grid; grid-template-columns:1fr 1fr; gap:2cqw; padding:2cqw 3cqw; background:#1a1352f0; z-index:5}
+#arcade.typing .quiz[hidden] {display:none}
+#arcade.typing .quiz button {min-height:46px; padding:5px 10px; text-align:left; font-size:max(14px,4cqw); font-weight:900; line-height:1.15; color:#4c2495; background:var(--glass); border:2px solid #fff; border-radius:16px; opacity:1; overflow-wrap:anywhere}
+#arcade.typing .quiz button b {display:inline-block; margin-right:6px; padding:1px 7px; border-radius:20px; background:#efd6ff; color:#753196}
+#arcade.typing .quiz button.right {background:#d9ffc2; border-color:#5fbf1f}
+#arcade.typing .quiz button.wrong {background:#ffd3dc; border-color:#ff5c7a}
+#arcade.typing .bar .say:disabled {opacity:.4}
 #arcade.typing .bar {display:flex; align-items:center; gap:2cqw; padding:2cqw 3cqw max(2cqw,env(safe-area-inset-bottom)); background:#1a1352f0; border-top:2px solid #6a45d6; z-index:5}
 #arcade.typing .bar input {flex:1; background:#fff; color:#3b1a7a; font-size:16px; font-weight:900; padding:6px 14px; box-shadow:inset 0 2px 5px #b9a1e6; text-transform:lowercase}
 #arcade.typing .bar input.bad {outline:3px solid #ff5c7a; background:#fff0f3}
