@@ -242,14 +242,26 @@ const Arcade = (() => {
     }
     lobby(guestRoom?'Match interrupted. Ask for a new invitation.':'Match interrupted. Create a new room.');
   }
+  // A tab that was hidden polls slowly; check straight away when the player comes back.
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden || !current || current.solo || !current.timer || current.polling) return;
+    clearTimeout(current.timer);
+    current.idle=0;
+    poll(current);
+  });
   async function poll(session) {
     if(current!==session) return;
+    session.polling=true;
     try {
       const action=session.started?'status':'start';
       const state=await request(session,action);
       if(current!==session) return;
       if(action==='status'&&!session.started) return;
       session.failures=0;
+      // Nothing new from the server: poll less and less often until something changes.
+      const sig=JSON.stringify(state,(k,v)=>k==='now'?0:v);
+      session.idle=sig===session.sig?(session.idle||0)+1:0;
+      session.sig=sig;
       if(state.closed) return interrupted(session);
       if(state.waiting) {
         find('[role=status]').textContent='Waiting for your opponent…';
@@ -300,8 +312,13 @@ const Arcade = (() => {
       const status=find('.live')||find('[role=status]');
       if(status) status.textContent='Reconnecting…';
     } finally {
+      session.polling=false;
       if(current===session && (!session.solo||!session.started)) {
-        const delay=session.failures?Math.min(10000,1000*session.failures):session.started?1500:session.round?100:2000;
+        const base=session.started?1500:session.round?100:2000;
+        // Retry after an error: 1s, 2s, 4s, 8s, 15s, with jitter so players do not retry in lockstep.
+        const retry=Math.min(15000,1000*2**Math.min(4,session.failures-1))*(.8+Math.random()*.4);
+        const calm=Math.min(4000,base*(1+Math.min(session.idle||0,6)*.5));
+        const delay=session.failures?retry:document.hidden?Math.max(calm,8000):calm;
         session.timer=setTimeout(()=>poll(session),delay);
       }
     }

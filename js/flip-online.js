@@ -31,7 +31,10 @@ const FlipOnline = (() => {
         return response.json();
       });
     }
-    let closed = false, busy = false, timer, offset = 0, failures = 0;
+    let closed = false, busy = false, timer, offset = 0, failures = 0, idle = 0, last = '';
+    // Back in the tab: do not wait out a long, slow poll.
+    function wake() { if (!document.hidden && !closed && !busy) { idle = 0; run(); } }
+    document.addEventListener('visibilitychange', wake);
     function options(payload) {
       return {method:'POST', headers:{'Content-Type':'application/json'},
         body:JSON.stringify({...payload, ...auth}), redirect:'error', cache:'no-store'};
@@ -40,6 +43,7 @@ const FlipOnline = (() => {
       if (closed) return;
       closed = true;
       clearTimeout(timer);
+      document.removeEventListener('visibilitychange', wake);
       save(null, auth.owner);
       if (leave && auth.owner && auth.token) submit({action:'leave'}).catch(() => {});
       if (leave && !auth.owner) fetch('/word-room', {...options({action:'leave'}), keepalive:true}).catch(() => {});
@@ -73,6 +77,12 @@ const FlipOnline = (() => {
         }
         if (data.waiting) delay = 1300;
         if (data.result && !data.me.ready) delay = 2400;
+        const sig = JSON.stringify(data, (k, v) => k === 'now' ? 0 : v);
+        idle = sig === last ? idle + 1 : 0;
+        last = sig;
+        // Unchanged room: slow the polling down step by step (up to 4s); anything new resets it.
+        delay = Math.min(4000, delay * (1 + Math.min(idle, 6) * .5));
+        if (document.hidden) delay = Math.max(delay, 8000);
         if (auth.solo) delay = Math.max(250, data.me.end - data.now + 50);
         save(auth);
       } catch (failure) {
@@ -86,7 +96,7 @@ const FlipOnline = (() => {
           return;
         }
         if (payload.action !== 'status') queue.unshift(payload);
-        delay = Math.min(8000, 750 * 2 ** Math.min(4, failures++));
+        delay = Math.min(15000, 750 * 2 ** Math.min(4, failures++)) * (.8 + Math.random() * .4);
         notice('Reconnecting… The room clock is still running.');
       }
       if (data) render(data, auth.code, payload);
