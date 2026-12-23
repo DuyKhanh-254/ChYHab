@@ -108,6 +108,9 @@
 #phone-frame>dialog:not([open]) {display:none}
 #phone-frame>dialog#arcade, #phone-frame>dialog#word-flip {position:absolute; inset:0; margin:0; width:100%; max-width:none; height:100%; max-height:none; z-index:60}
 #phone-frame>dialog#practice {position:absolute; inset:0; margin:auto; max-width:94%; max-height:92%; z-index:61}
+/* Word Flip popups (leave, help, settings): centred over a dimmed game. */
+#phone-frame #word-flip .wf-pop {position:absolute; top:calc(50% + var(--scroll,0px)); left:50%; translate:-50% -50%; margin:0; z-index:10; box-shadow:0 0 0 200vmax #3e211e7a}
+#phone-frame #word-flip:has(>.wf-pop[open]) {overflow:hidden}
 /* Keep the HUD clear of the phone notch in the desktop preview frame. */
 @media (min-width:481px) {#phone-frame #arcade.typing .tg-hud {padding-top:34px}}
 @media (min-width:481px) {

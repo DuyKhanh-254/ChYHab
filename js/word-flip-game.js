@@ -73,8 +73,15 @@ const WordFlip = (() => {
     dialog.className = 'wf-pop';
     dialog.setAttribute('aria-label', title);
     dialog.innerHTML = `<h2>${title}</h2>${html}<button class="wf-pill wf-close">${label}</button>`;
+    // Inside the phone frame the popup is not a real modal: centre it on the visible area and lock the game behind it.
+    dialog.style.setProperty('--scroll', screen.scrollTop+'px');
+    const scene = find('.wf-scene');
     screen.append(dialog);
-    dialog.onclose = () => dialog.remove();
+    if (scene) scene.inert = true;
+    dialog.onclose = () => {
+      dialog.remove();
+      if (scene) scene.inert = !!find('.wf-pop');
+    };
     dialog.querySelector('.wf-close').onclick = () => dialog.close();
     dialog.showModal();
   }
