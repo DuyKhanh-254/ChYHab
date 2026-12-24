@@ -261,6 +261,8 @@
   const baseShow = window.showScreen;
   window.showScreen = function (id) {
     baseShow(id);
+    // Thoát game về danh sách trò chơi: bỏ các màn của game khỏi lịch sử, để nút quay lại không mở lại game.
+    if (id === 'screen-games') while (/^screen-(games|bloomville|bv-.+)$/.test(screenStack[screenStack.length - 1])) screenStack.pop();
     if (id === 'screen-bloomville') { BV.tick(); renderGarden(); }
     if (id === 'screen-bv-home') renderHome();
     if (id === 'screen-bv-upgrade') renderUpgrade();
