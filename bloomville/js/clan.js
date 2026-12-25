@@ -8,19 +8,19 @@
   let cv = { tab: 'home', rank: 'clan' };
 
   const star = '<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z" fill="#ffc93c" stroke="#e59a12" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-  const avatar = (m, cls) => `<img class="bv-av ${cls || ''}" src="${SO}av_${m.av}.png" alt="" />`;
+  const avatar = (m, cls) => `<img class="bv-av ${cls || ''}" src="${SO}av_${m.av}.webp" alt="" />`;
   const dlg = html => { $('bv-clan-modal').innerHTML = `<div class="bv-dim" data-act="cl-close"></div>${html}`; };
   const closeDlg = () => { $('bv-clan-modal').innerHTML = ''; };
-  const treeImg = id => id === 'legendary' ? `${SO}tree_legendary.jpg` : `${SO}${id}.png`;
+  const treeImg = id => id === 'legendary' ? `${SO}tree_legendary.jpg` : `${SO}${id}.webp`;
 
   function header() {
     const N = NET.N;
     return `${UI.hud({ menu: true })}
       <button class="bv-abs bv-round" ${abs(40, 270, 96)} data-act="cl-back" aria-label="Quay lại"><svg viewBox="0 0 24 24" fill="none" stroke="#e08a1e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button class="bv-abs bv-round" ${abs(1045, 270, 96)} data-act="cl-info" aria-label="Thông tin"><b>i</b></button>
-      <div class="bv-abs bv-usign bv-csign" ${abs(350, 290, 480)}><img class="bv-flag" src="${SO}flag.png" alt="" /><b>${esc(N.myClan)}</b></div>
+      <div class="bv-abs bv-usign bv-csign" ${abs(350, 290, 480)}><img class="bv-flag" src="${SO}flag.webp" alt="" /><b>${esc(N.myClan)}</b></div>
       <div class="bv-abs bv-ctabs" ${abs(60, 480, 1060)}>${[['ranking', 'trophy', 'Ranking'], ['tasks', 'tasks', 'Tasks'], ['rewards', 'gift', 'Rewards'], ['tree', 'tree', 'Tree']]
-        .map(([k, ic, l]) => `<button class="bv-ctab${cv.tab === k ? ' on' : ''}" data-act="cl-tab" data-t="${k}"><img src="${SO}${ic}.png" alt="" /><span>${l}</span></button>`).join('')}</div>`;
+        .map(([k, ic, l]) => `<button class="bv-ctab${cv.tab === k ? ' on' : ''}" data-act="cl-tab" data-t="${k}"><img src="${SO}${ic}.webp" alt="" /><span>${l}</span></button>`).join('')}</div>`;
   }
 
   function panelTitle(t) { return `<div class="bv-ptitle">${t}</div>`; }
@@ -31,7 +31,7 @@
     const N = NET.N, clans = NET.clanRank();
     const toggle = `<div class="bv-rtog"><button class="${cv.rank === 'clan' ? 'on' : ''}" data-act="cl-rank" data-r="clan">Clan Ranking</button><button class="${cv.rank === 'member' ? 'on' : ''}" data-act="cl-rank" data-r="member">Member Ranking</button></div>`;
     if (cv.rank === 'clan') {
-      const rows = clans.slice(3).map((c, i) => `<div class="bv-rrow${c.name === N.myClan ? ' me' : ''}"><span class="bv-rk">${i + 4}</span><img class="bv-banner" src="${SO}${c.icon}.png" alt="" /><b>${esc(c.name)}</b><span class="bv-mem">👥 ${c.members} / 30</span><span class="bv-pts">${star}${comma(c.points)} pts</span></div>`).join('');
+      const rows = clans.slice(3).map((c, i) => `<div class="bv-rrow${c.name === N.myClan ? ' me' : ''}"><span class="bv-rk">${i + 4}</span><img class="bv-banner" src="${SO}${c.icon}.webp" alt="" /><b>${esc(c.name)}</b><span class="bv-mem">👥 ${c.members} / 30</span><span class="bv-pts">${star}${comma(c.points)} pts</span></div>`).join('');
       return `<div class="bv-cpanel">${toggle}${panelTitle('Clan Ranking')}<div class="bv-cscroll"><img class="bv-podium" src="${SO}podium.jpg" alt="" />${rows}</div></div>`;
     }
     const mem = N.members.slice().sort((a, b) => b.points - a.points);
@@ -46,20 +46,20 @@
     const cards = N.tasks.map(t => {
       const s = NET.taskState(t);
       const bar = `<div class="bv-bar"><i style="width:${t.progress / t.goal * 100}%"></i><span>${t.progress}/${t.goal}</span></div>`;
-      let foot = `<div class="bv-cpts"><img src="${SO}shield.png" alt="" />+${t.pts} Clan Points</div>`;
+      let foot = `<div class="bv-cpts"><img src="${SO}shield.webp" alt="" />+${t.pts} Clan Points</div>`;
       let mid = bar;
       if (s === 'locked') { mid = '<div class="bv-unav">Unavailable</div>'; foot = '<p class="bv-notown">Flower not owned</p>'; }
       else if (s === 'open') mid = `<button class="bv-go" data-act="cl-acc" data-p="${t.pid}">Accept</button>`;
       else if (s === 'taken') mid = `<div class="bv-unav busy">In progress · ${esc(t.owner)}</div>`;
       return `<div class="bv-tcard ${s}">${s === 'done' ? '<em class="bv-done">✓ Completed</em>' : s === 'locked' ? '<em class="bv-lockic">🔒</em>' : ''}
-        <div class="bv-tt"><img src="${t.icon === 'quiz' ? '' : SO + t.icon + '.png'}" ${t.icon === 'quiz' ? 'style="display:none"' : ''} alt="" />${t.icon === 'quiz' ? '<span class="bv-qic">📖</span>' : ''}<div><b>${t.title}</b><small>${t.desc}</small></div></div>${mid}${foot}</div>`;
+        <div class="bv-tt"><img src="${t.icon === 'quiz' ? '' : SO + t.icon + '.webp'}" ${t.icon === 'quiz' ? 'style="display:none"' : ''} alt="" />${t.icon === 'quiz' ? '<span class="bv-qic">📖</span>' : ''}<div><b>${t.title}</b><small>${t.desc}</small></div></div>${mid}${foot}</div>`;
     }).join('');
     return `<div class="bv-cpanel">${panelTitle('Clan Tasks')}<p class="bv-capnote">Accepted today: ${N.accepted} / ${K.dailyCap}</p><div class="bv-cscroll"><div class="bv-tgrid">${cards}</div></div></div>`;
   }
 
   function viewRewards() {
     const N = NET.N, rw = NET.rewards();
-    const card = r => `<div class="bv-rwc${r.id === 'frame' ? ' wide' : ''}"><img src="${SO}${r.icon}.png" alt="" /><b>${r.name}</b><span class="bv-left">${r.left}/${r.limit}</span>
+    const card = r => `<div class="bv-rwc${r.id === 'frame' ? ' wide' : ''}"><img src="${SO}${r.icon}.webp" alt="" /><b>${r.name}</b><span class="bv-left">${r.left}/${r.limit}</span>
       <button class="bv-exch" data-act="cl-exch" data-id="${r.id}" ${r.left <= 0 ? 'disabled' : ''}>${star}${comma(r.cost)} Exchange</button></div>`;
     return `<div class="bv-cpanel">${panelTitle('Clan Rewards')}<div class="bv-pointsbar"><span>${star} Clan Points: <b>${comma(N.points)}</b></span><span>📅 Resets in: <b class="pk">${NET.daysToReset()} days</b></span></div>
       <div class="bv-cscroll"><div class="bv-rgrid">${rw.map(card).join('')}</div></div></div>`;
@@ -81,7 +81,7 @@
     return ms.map((m, i) => {
       const ang = Math.PI * 2 * (i / n) + Math.PI / 2 + 0.15, x = 50 + 44 * Math.cos(ang), y = 72 + 9 * Math.sin(ang);
       const s = 86 + 52 * Math.sin(ang);   // phía trước (y lớn) to hơn, phía sau nhỏ hơn
-      return `<button class="bv-cmem" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--s:${s.toFixed(0)};z-index:${Math.round(y)}" data-act="cl-mem" data-n="${esc(m.name)}"><img class="chibi" src="${SO}chibi/c${(i % 6) + 1}.png" alt="" /><i>${esc(m.name)}</i></button>`;
+      return `<button class="bv-cmem" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--s:${s.toFixed(0)};z-index:${Math.round(y)}" data-act="cl-mem" data-n="${esc(m.name)}"><img class="chibi" src="${SO}chibi/c${(i % 6) + 1}.webp" alt="" /><i>${esc(m.name)}</i></button>`;
     }).join('');
   }
 
@@ -96,7 +96,7 @@
   function noClan() {
     const N = NET.N, open = N.clans.filter(c => c.members < K.members).slice(0, 4);
     dlg(`<div class="bv-qpop bv-lpop"><h4 class="bv-q-text">Join or create a clan</h4>
-      ${open.map(c => `<div class="bv-trow"><img class="bv-banner" src="${SO}${c.icon}.png" alt="" /><div class="bv-tmid"><b>${esc(c.name)}</b><small>${c.members} / ${K.members}</small></div><button class="bv-go" data-act="cl-join" data-n="${esc(c.name)}">Join</button></div>`).join('')}
+      ${open.map(c => `<div class="bv-trow"><img class="bv-banner" src="${SO}${c.icon}.webp" alt="" /><div class="bv-tmid"><b>${esc(c.name)}</b><small>${c.members} / ${K.members}</small></div><button class="bv-go" data-act="cl-join" data-n="${esc(c.name)}">Join</button></div>`).join('')}
       <input id="bv-clan-in" class="bv-input" placeholder="New clan name" maxlength="14" /><button class="bv-plant" data-act="cl-create">Create clan</button>
       <p class="bv-q-foot"><button class="bv-link" data-act="cl-back">Back to the garden</button></p></div>`);
   }

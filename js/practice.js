@@ -12,6 +12,7 @@ const Practice = (() => {
   }
   // Games always draw from the words the learner has already studied. The set is chosen in the study area, never inside a game.
   const fallbackProfile={track:'gs',grade:8,unit:1,lower:true};
+  const currentProfile=()=>appState.gameProfile||fallbackProfile;
   function setProfile(profile,known) {
     appState.gameProfile=profile;
     if(Array.isArray(known)) appState.gameLearned=known;
@@ -23,7 +24,7 @@ const Practice = (() => {
     // Manual review flags never override a removed CEFR word or the course boundary.
     const due = [...appState.srsDue,...marked().filter(id=>studied.has(id))];
     const priority = word => due.includes(word.id)?2:studied.has(word.id)?1:0;
-    const profile=appState.gameProfile||fallbackProfile;
+    const profile=currentProfile();
     const all=gamePool(shuffled(catalog),profile,due,learned());
     if(profile?.track!=='gs' || !profile.lower) return all;
     const own=all.filter(w=>w.grade===profile.grade);
@@ -158,7 +159,7 @@ const Practice = (() => {
   function buddy() {
     if(ready()) Buddy.start();
   }
-  return {pool,ready,configure,setProfile,refresh,remember,reviewing,study,meteor,buddy};
+  return {pool,profile:currentProfile,ready,configure,setProfile,refresh,remember,reviewing,study,meteor,buddy};
 })();
 
 if(new URLSearchParams(location.search).get('games')==='1') {

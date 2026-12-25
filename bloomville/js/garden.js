@@ -52,7 +52,7 @@
 
   function flowerImg(id, cls) {
     const f = BV.flowerDef(id);
-    return `<img class="${cls}" src="${A}flowers/${f.sprite}.png" ${f.filter ? `style="filter:${f.filter}"` : ''} alt="" draggable="false" />`;
+    return `<img class="${cls}" src="${A}flowers/${f.sprite}.webp" ${f.filter ? `style="filter:${f.filter}"` : ''} alt="" draggable="false" />`;
   }
 
   function bedHTML(b, i) {
@@ -172,7 +172,7 @@
           <div class="bv-ticket"><img src="${U}ticket_premium.webp" alt="" /><b>Premium Outfit Ticket</b><span>×${S.premiumTickets}</span></div>
         </div>
         <img class="bv-vine" src="${U}vine.webp" alt="" />
-        <div class="bv-fgrid">${owned.map(f => `<div class="bv-ftile"><img src="${A}flowers/${f.sprite}.png" ${f.filter ? `style="filter:${f.filter}"` : ''} alt="" /><b>${f.name}</b><span>${smallFlower}${S.flowers[f.id]}</span></div>`).join('')}</div>
+        <div class="bv-fgrid">${owned.map(f => `<div class="bv-ftile"><img src="${A}flowers/${f.sprite}.webp" ${f.filter ? `style="filter:${f.filter}"` : ''} alt="" /><b>${f.name}</b><span>${smallFlower}${S.flowers[f.id]}</span></div>`).join('')}</div>
       </div>`;
   }
 
@@ -199,7 +199,7 @@
       btn = '<button class="bv-ubtn off" disabled>Upgrade</button>';
     }
     return `<div class="bv-ucard${u.can || u.max ? '' : ' locked'}">
-      <div class="bv-uname"><img src="${A}flowers/${f.sprite}.png" ${f.filter ? `style="filter:${f.filter}"` : ''} alt="" /><b>${f.name}</b></div>
+      <div class="bv-uname"><img src="${A}flowers/${f.sprite}.webp" ${f.filter ? `style="filter:${f.filter}"` : ''} alt="" /><b>${f.name}</b></div>
       <div class="bv-ubed"><img src="${U}bed_empty.png" alt="" /><div class="bv-ucells">${six}</div></div>
       <div class="bv-ulv"><span>Lv. ${u.lv}</span>${u.max ? '' : `<em>»</em><span class="nx">Lv. ${u.lv + 1}</span>`}</div>${mid}${btn}</div>`;
   }

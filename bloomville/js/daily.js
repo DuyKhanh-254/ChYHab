@@ -117,7 +117,7 @@
     layer().dataset.kind = 'balloon';
     layer().innerHTML = frame('Balloon Order', `
       <p class="bv-psub">A hot air balloon needs your flowers!</p>
-      <div class="bv-order"><img src="bloomville/assets/flowers/${f.sprite}.png" ${f.filter ? `style="filter:${f.filter}"` : ''} alt="" /><b>${f.name} ×${o.n}</b>
+      <div class="bv-order"><img src="bloomville/assets/flowers/${f.sprite}.webp" ${f.filter ? `style="filter:${f.filter}"` : ''} alt="" /><b>${f.name} ×${o.n}</b>
         <small>You have ${have}</small><div class="bv-trew">${chip({ coins: o.coins })}</div>
         <button class="bv-go claim${have >= o.n ? '' : ' off'}" data-act="bl-deliver" ${have >= o.n ? '' : 'disabled'}>Deliver</button></div>`, 'balloon');
   }

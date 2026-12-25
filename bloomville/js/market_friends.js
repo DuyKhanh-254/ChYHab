@@ -5,8 +5,8 @@
   const $ = id => document.getElementById(id);
   const abs = UI.abs, fmt = UI.fmt, esc = UI.esc;
   const toast = m => UI.toast(m);
-  const flowerImg = (id, cls) => { const f = BV.flowerDef(id); return `<img class="${cls || ''}" src="${A}flowers/${f.sprite}.png" ${f.filter ? `style="filter:${f.filter}"` : ''} alt="${f.name}" />`; };
-  const avatar = p => `<img class="bv-av" src="${SO}av_${p.av}.png" alt="" />`;
+  const flowerImg = (id, cls) => { const f = BV.flowerDef(id); return `<img class="${cls || ''}" src="${A}flowers/${f.sprite}.webp" ${f.filter ? `style="filter:${f.filter}"` : ''} alt="${f.name}" />`; };
+  const avatar = p => `<img class="bv-av" src="${SO}av_${p.av}.webp" alt="" />`;
   const back = (l, t, act) => `<button class="bv-abs bv-round" ${abs(l, t, 96)} data-act="${act}" aria-label="Quay lại"><svg viewBox="0 0 24 24" fill="none" stroke="#e08a1e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>`;
   const modalOf = scr => scr === 'market' ? $('bv-market-modal') : scr === 'friends' ? $('bv-friends-modal') : $('bv-clan-modal');
   const dlg = (scr, html) => { modalOf(scr).innerHTML = `<div class="bv-dim" data-act="m-close"></div>${html}`; };

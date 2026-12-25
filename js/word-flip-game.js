@@ -100,7 +100,7 @@ const WordFlip = (() => {
     motion.onchange = () => screen.classList.toggle('wf-still', motion.checked);
   }
   function setName() {
-    const p = appState.gameProfile;
+    const p = appState.gameProfile || Practice.profile();
     return p.track === 'gs' ? `Global Success · Grade ${+p.grade} · Unit ${+p.unit}${p.lower?' + Grade 7':''}` :
       'CEFR · ' + gameLevels.find(level => level === p.level);
   }
